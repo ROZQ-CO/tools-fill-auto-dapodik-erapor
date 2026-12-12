@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Auto-Fill Ekskul Dapodik (Dinamis dari Excel)</title>
+    <title>Auto-Fill Dapodik & e-Rapor SD</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- SheetJS (XLSX) untuk membaca & membuat file Excel -->
@@ -20,6 +20,10 @@
         }
         code, pre, textarea.font-mono, .font-mono {
             font-family: 'JetBrains Mono', monospace;
+        }
+        .dropzone-active {
+            border-color: #4f46e5 !important;
+            background-color: #eef2ff !important;
         }
     </style>
 </head>
@@ -53,15 +57,15 @@
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-700 to-indigo-900 text-white flex items-center justify-center shadow-sm shrink-0">
-                    <i class="fa-solid fa-file-excel text-xl"></i>
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-700 via-indigo-800 to-rose-800 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <i class="fa-solid fa-wand-magic-sparkles text-xl"></i>
                 </div>
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <h1 class="text-base sm:text-xl font-extrabold text-slate-900 leading-tight">Auto-Fill Ekskul Dapodik</h1>
-                        <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800">Dinamis dari Excel</span>
+                        <h1 class="text-base sm:text-xl font-extrabold text-slate-900 leading-tight">Auto-Fill Dapodik &amp; e-Rapor SD</h1>
+                        <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-indigo-100 text-indigo-800">All-in-One Excel</span>
                     </div>
-                    <p class="text-xs text-slate-500 mt-0.5">Ekstrakurikuler mengikuti sheet Excel yang diimpor • Tanpa data bawaan</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Ekstrakurikuler Dapodik &amp; Data Pelengkap Siswa e-Rapor SD dalam satu aplikasi</p>
                 </div>
             </div>
 
@@ -70,203 +74,397 @@
                     <i class="fa-solid fa-qrcode"></i>
                     <span>QRIS</span>
                 </button>
-                <button type="button" onclick="downloadExcelTemplate()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-colors cursor-pointer">
-                    <i class="fa-solid fa-download"></i>
-                    <span>Template Excel</span>
+            </div>
+        </div>
+
+        <!-- Switcher Mode / Tab -->
+        <div class="border-t border-slate-100 bg-slate-50/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center gap-2">
+                <button type="button" id="tab-btn-ekskul" onclick="switchToolTab('ekskul')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-700 text-white shadow-xs transition-all cursor-pointer">
+                    <i class="fa-solid fa-people-group"></i>
+                    <span>1. Ekskul Dapodik</span>
                 </button>
-                <label class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-colors cursor-pointer">
-                    <i class="fa-solid fa-file-excel"></i>
-                    <span>Impor File Excel</span>
-                    <input type="file" id="excel-upload" accept=".xlsx,.xls,.csv" multiple="false" class="hidden" onchange="handleExcelImport(event)">
-                </label>
-                <button type="button" onclick="addCustomEkskul()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl transition-colors cursor-pointer">
-                    <i class="fa-solid fa-folder-plus"></i>
-                    <span>Tambah Ekskul</span>
-                </button>
-                <button type="button" onclick="clearAllData()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-colors cursor-pointer">
-                    <i class="fa-solid fa-trash-can"></i>
-                    <span>Kosongkan Semua</span>
+                <button type="button" id="tab-btn-erapor" onclick="switchToolTab('erapor')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer">
+                    <i class="fa-solid fa-id-card"></i>
+                    <span>2. Data Pelengkap e-Rapor SD</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Konten Utama -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
-        <!-- Ringkasan Statistik 4 Kartu -->
-        <section aria-label="Statistik Ekskul">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Jumlah Ekskul</p>
-                        <h2 id="stat-total-groups" class="text-3xl font-extrabold text-slate-900 mt-1">0</h2>
-                        <p id="stat-source-file" class="text-xs text-slate-500 mt-1.5 truncate">Belum ada file diimpor</p>
-                    </div>
-                    <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-layer-group text-lg"></i>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Entri Anggota</p>
-                        <h2 id="stat-total-entries" class="text-3xl font-extrabold text-indigo-600 mt-1">0</h2>
-                        <p id="stat-filled-groups" class="text-xs text-slate-500 mt-1.5">0 ekskul terisi • 0 kosong</p>
-                    </div>
-                    <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-users text-lg"></i>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl p-5 border border-emerald-200 shadow-sm flex items-start justify-between">
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Ekskul Aktif Dipilih</p>
-                        <h2 id="stat-active-group" class="text-2xl font-extrabold text-emerald-700 mt-1.5 truncate">-</h2>
-                        <p id="stat-active-count" class="text-xs text-emerald-700/80 mt-1.5 font-medium">0 anggota terdaftar</p>
-                    </div>
-                    <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-circle-check text-lg"></i>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl p-5 border border-amber-200 shadow-sm flex items-start justify-between">
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-amber-800">Ekskul Kosong</p>
-                        <h2 id="stat-empty-groups" class="text-3xl font-extrabold text-amber-600 mt-1">0</h2>
-                        <p class="text-xs text-amber-800/80 mt-1.5">Tanpa daftar anggota</p>
-                    </div>
-                    <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-user-plus text-lg"></i>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Pemilih Cepat Ekskul Hasil Impor Excel -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
+        <!-- =========================================================
+             PANEL 1: AUTO-FILL EKSKUL DAPODIK
+        ========================================================== -->
+        <div id="panel-ekskul" class="space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
                 <div>
-                    <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
-                        <i class="fa-solid fa-list-check text-sky-700"></i>
-                        Daftar Ekstrakurikuler dari Excel
-                    </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Tab/tombol ekskul dibuat otomatis dari nama sheet file Excel yang diimpor. Ganti nama sheet untuk nama ekskul baru.</p>
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900">Auto-Fill Ekskul Dapodik (Dinamis dari Excel)</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Ekstrakurikuler mengikuti sheet Excel yang diimpor • Tanpa data bawaan</p>
                 </div>
-                <div class="w-full sm:w-64">
-                    <label for="select-ekskul-dropdown" class="sr-only">Dropdown Ekskul</label>
-                    <select id="select-ekskul-dropdown" onchange="selectEkskul(this.value)" class="w-full text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-600">
-                        <option value="">-- Belum ada ekskul --</option>
-                    </select>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="downloadEkskulTemplate()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-colors cursor-pointer">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Template Excel</span>
+                    </button>
+                    <label class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-colors cursor-pointer">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Impor File Excel</span>
+                        <input type="file" id="excel-upload" accept=".xlsx,.xls,.csv" multiple="false" class="hidden" onchange="handleExcelImport(event)">
+                    </label>
+                    <button type="button" onclick="addCustomEkskul()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl transition-colors cursor-pointer">
+                        <i class="fa-solid fa-folder-plus"></i>
+                        <span>Tambah Ekskul</span>
+                    </button>
+                    <button type="button" onclick="clearAllEkskulData()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-colors cursor-pointer">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>Kosongkan Semua</span>
+                    </button>
                 </div>
             </div>
 
-            <div id="ekskul-chips-container" class="flex flex-wrap gap-2">
-                <p class="text-xs text-slate-400 italic">Belum ada data ekskul. Klik <strong>Template Excel</strong> untuk mengunduh format atau <strong>Impor File Excel</strong> untuk memuat data.</p>
-            </div>
-        </section>
-
-        <!-- Grid Utama 2 Kolom: Daftar Nama Anggota Ekskul Aktif & Generator Script Dapodik -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-            <!-- Kolom Kiri (7 Col): Daftar Nama & Editor / Paste Manual -->
-            <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-                <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h2 id="editor-title" class="text-base font-bold text-slate-900">Daftar Anggota — (Kosong)</h2>
-                            <span id="editor-source-badge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-200 text-slate-700">Belum ada data</span>
+            <!-- Ringkasan Statistik 4 Kartu -->
+            <section aria-label="Statistik Ekskul">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Jumlah Ekskul</p>
+                            <h3 id="stat-total-groups" class="text-3xl font-extrabold text-slate-900 mt-1">0</h3>
+                            <p id="stat-source-file" class="text-xs text-slate-500 mt-1.5 truncate">Belum ada file diimpor</p>
                         </div>
-                        <p id="editor-subtitle" class="text-xs text-slate-500 mt-0.5">Satu nama per baris. Perubahan langsung tersimpan di browser.</p>
-                    </div>
-                    <span id="editor-count-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">0 Anggota</span>
-                </div>
-
-                <div class="p-5 flex-grow flex flex-col space-y-4">
-                    <!-- Kotak Tambah Cepat / Paste Banyak Nama -->
-                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <label for="quick-add-textarea" class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                <i class="fa-solid fa-plus-circle text-emerald-600"></i>
-                                <span>Tambah / Paste Nama ke <span id="quick-add-target-label" class="text-sky-700">-</span></span>
-                            </label>
-                            <button type="button" onclick="appendQuickNames()" class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors cursor-pointer">
-                                <i class="fa-solid fa-plus"></i>
-                                <span>Tambahkan ke Daftar</span>
-                            </button>
+                        <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-layer-group text-lg"></i>
                         </div>
-                        <textarea id="quick-add-textarea" rows="3" placeholder="Tempel (Ctrl+V) atau ketik nama siswa di sini (1 nama per baris)..." class="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
                     </div>
 
-                    <!-- Editor Daftar Nama Aktif -->
-                    <div class="flex-grow flex flex-col">
-                        <div class="flex items-center justify-between mb-1.5">
-                            <label for="ekskul-names-editor" class="text-xs font-bold text-slate-700">Daftar Nama Anggota Aktif</label>
-                            <div class="flex items-center gap-3 text-xs">
-                                <button type="button" onclick="deduplicateActiveList()" class="text-indigo-600 hover:text-indigo-800 font-medium cursor-pointer">Hapus Ganda</button>
-                                <button type="button" onclick="removeActiveEkskul()" class="text-rose-600 hover:text-rose-800 font-medium cursor-pointer">Hapus Ekskul Ini</button>
-                            </div>
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Entri Anggota</p>
+                            <h3 id="stat-total-entries" class="text-3xl font-extrabold text-indigo-600 mt-1">0</h3>
+                            <p id="stat-filled-groups" class="text-xs text-slate-500 mt-1.5">0 ekskul terisi • 0 kosong</p>
                         </div>
-                        <textarea id="ekskul-names-editor" rows="12" oninput="handleDirectEditorChange()" placeholder="Impor file Excel terlebih dahulu atau tambah ekskul baru..." class="w-full flex-grow min-h-[240px] rounded-xl border border-slate-300 bg-white p-3.5 text-xs sm:text-sm font-mono leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-600"></textarea>
+                        <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-users text-lg"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-emerald-200 shadow-sm flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Ekskul Aktif Dipilih</p>
+                            <h3 id="stat-active-group" class="text-2xl font-extrabold text-emerald-700 mt-1.5 truncate">-</h3>
+                            <p id="stat-active-count" class="text-xs text-emerald-700/80 mt-1.5 font-medium">0 anggota terdaftar</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-circle-check text-lg"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-amber-200 shadow-sm flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-amber-800">Ekskul Kosong</p>
+                            <h3 id="stat-empty-groups" class="text-3xl font-extrabold text-amber-600 mt-1">0</h3>
+                            <p class="text-xs text-amber-800/80 mt-1.5">Tanpa daftar anggota</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-user-plus text-lg"></i>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Kolom Kanan (5 Col): Pengaturan Script & Salin Kode Console Dapodik -->
-            <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-                <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
-                    <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                        <i class="fa-solid fa-terminal text-indigo-600"></i>
-                        Script Otomatis Dapodik
-                    </h2>
-                    <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-indigo-100 text-indigo-800">Console F12</span>
+            <!-- Pemilih Cepat Ekskul Hasil Impor Excel -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-sky-700"></i>
+                            Daftar Ekstrakurikuler dari Excel
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Tab/tombol ekskul dibuat otomatis dari nama sheet file Excel yang diimpor. Ganti nama sheet untuk nama ekskul baru.</p>
+                    </div>
+                    <div class="w-full sm:w-64">
+                        <label for="select-ekskul-dropdown" class="sr-only">Dropdown Ekskul</label>
+                        <select id="select-ekskul-dropdown" onchange="selectEkskul(this.value)" class="w-full text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-600">
+                            <option value="">-- Belum ada ekskul --</option>
+                        </select>
+                    </div>
                 </div>
 
-                <div class="p-5 flex-grow flex flex-col justify-between space-y-4">
-                    <div class="space-y-3.5">
-                        <!-- Mode Deteksi Ekskul -->
+                <div id="ekskul-chips-container" class="flex flex-wrap gap-2">
+                    <p class="text-xs text-slate-400 italic">Belum ada data ekskul. Klik <strong>Template Excel</strong> untuk mengunduh format atau <strong>Impor File Excel</strong> untuk memuat data.</p>
+                </div>
+            </section>
+
+            <!-- Grid Utama 2 Kolom Ekskul -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <label for="opt-target-mode" class="block text-xs font-bold text-slate-700 mb-1">Mode Penentuan Ekskul di Dapodik</label>
-                            <select id="opt-target-mode" onchange="updateGeneratedScript()" class="w-full text-xs sm:text-sm rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-600">
-                                <option value="auto" selected>Otomatis deteksi dari judul jendela Anggota Rombel Dapodik</option>
-                                <option value="forced">Paksa gunakan ekskul yang dipilih di web ini</option>
-                            </select>
+                            <div class="flex items-center gap-2">
+                                <h3 id="editor-title" class="text-base font-bold text-slate-900">Daftar Anggota — (Kosong)</h3>
+                                <span id="editor-source-badge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-200 text-slate-700">Belum ada data</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-0.5">Satu nama per baris. Perubahan langsung tersimpan di browser.</p>
+                        </div>
+                        <span id="editor-count-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">0 Anggota</span>
+                    </div>
+
+                    <div class="p-5 flex-grow flex flex-col space-y-4">
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <label for="quick-add-textarea" class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus-circle text-emerald-600"></i>
+                                    <span>Tambah / Paste Nama ke <span id="quick-add-target-label" class="text-sky-700">-</span></span>
+                                </label>
+                                <button type="button" onclick="appendQuickNames()" class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors cursor-pointer">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Tambahkan ke Daftar</span>
+                                </button>
+                            </div>
+                            <textarea id="quick-add-textarea" rows="3" placeholder="Tempel (Ctrl+V) atau ketik nama siswa di sini (1 nama per baris)..." class="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
                         </div>
 
-                        <!-- Opsi Pencocokan Nama -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                                <label for="opt-match-mode" class="block text-xs font-semibold text-slate-700 mb-1">Toleransi Nama</label>
-                                <select id="opt-match-mode" onchange="updateGeneratedScript()" class="w-full text-xs rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                    <option value="fuzzy" selected>Persis + Beda 1–2 Huruf</option>
-                                    <option value="exact">Hanya Persis Sama</option>
+                        <div class="flex-grow flex flex-col">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="ekskul-names-editor" class="text-xs font-bold text-slate-700">Daftar Nama Anggota Aktif</label>
+                                <div class="flex items-center gap-3 text-xs">
+                                    <button type="button" onclick="deduplicateActiveList()" class="text-indigo-600 hover:text-indigo-800 font-medium cursor-pointer">Hapus Ganda</button>
+                                    <button type="button" onclick="removeActiveEkskul()" class="text-rose-600 hover:text-rose-800 font-medium cursor-pointer">Hapus Ekskul Ini</button>
+                                </div>
+                            </div>
+                            <textarea id="ekskul-names-editor" rows="12" oninput="handleDirectEditorChange()" placeholder="Impor file Excel terlebih dahulu atau tambah ekskul baru..." class="w-full flex-grow min-h-[240px] rounded-xl border border-slate-300 bg-white p-3.5 text-xs sm:text-sm font-mono leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-600"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-terminal text-indigo-600"></i>
+                            Script Otomatis Dapodik
+                        </h3>
+                        <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-indigo-100 text-indigo-800">Console F12</span>
+                    </div>
+
+                    <div class="p-5 flex-grow flex flex-col justify-between space-y-4">
+                        <div class="space-y-3.5">
+                            <div>
+                                <label for="opt-target-mode" class="block text-xs font-bold text-slate-700 mb-1">Mode Penentuan Ekskul di Dapodik</label>
+                                <select id="opt-target-mode" onchange="updateGeneratedScript()" class="w-full text-xs sm:text-sm rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                                    <option value="auto" selected>Otomatis deteksi dari judul jendela Anggota Rombel Dapodik</option>
+                                    <option value="forced">Paksa gunakan ekskul yang dipilih di web ini</option>
                                 </select>
                             </div>
 
-                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                                <label for="opt-jeda-ms" class="block text-xs font-semibold text-slate-700 mb-1">Jeda Proses (ms)</label>
-                                <input type="number" id="opt-jeda-ms" value="150" min="50" max="2000" step="50" onchange="updateGeneratedScript()" class="w-full text-xs font-mono font-semibold rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <label for="opt-match-mode" class="block text-xs font-semibold text-slate-700 mb-1">Toleransi Nama</label>
+                                    <select id="opt-match-mode" onchange="updateGeneratedScript()" class="w-full text-xs rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <option value="fuzzy" selected>Persis + Beda 1–2 Huruf</option>
+                                        <option value="exact">Hanya Persis Sama</option>
+                                    </select>
+                                </div>
+
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <label for="opt-jeda-ms" class="block text-xs font-semibold text-slate-700 mb-1">Jeda Proses (ms)</label>
+                                    <input type="number" id="opt-jeda-ms" value="150" min="50" max="2000" step="50" onchange="updateGeneratedScript()" class="w-full text-xs font-mono font-semibold rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                            </div>
+
+                            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-3 text-xs text-sky-950 space-y-1">
+                                <p class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle-info text-sky-700"></i>Cara Pakai di Dapodik:</p>
+                                <p class="text-sky-900 leading-relaxed">1. Buka jendela <strong>Anggota Rombel</strong> ekskul di Dapodik. 2. Tekan <strong>F12</strong> &rarr; tab <strong>Console</strong>. 3. Tempel (<strong>Ctrl+V</strong>) script &rarr; tekan <strong>Enter</strong>.</p>
+                            </div>
+
+                            <div>
+                                <label for="script-output" class="block text-xs font-bold text-slate-700 mb-1">Kode Siap Tempel (Console)</label>
+                                <textarea id="script-output" readonly rows="8" class="w-full rounded-xl bg-slate-900 text-emerald-400 p-3 text-xs font-mono leading-relaxed border border-slate-700 focus:outline-none resize-none"></textarea>
                             </div>
                         </div>
 
-                        <!-- Panduan Singkat -->
-                        <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-3 text-xs text-sky-950 space-y-1">
-                            <p class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle-info text-sky-700"></i>Cara Pakai di Dapodik:</p>
-                            <p class="text-sky-900 leading-relaxed">1. Buka jendela <strong>Anggota Rombel</strong> ekskul di Dapodik. 2. Tekan <strong>F12</strong> &rarr; tab <strong>Console</strong>. 3. Tempel (<strong>Ctrl+V</strong>) script &rarr; tekan <strong>Enter</strong>.</p>
+                        <button type="button" onclick="copyDapodikScript()" class="w-full py-3 px-4 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-regular fa-copy text-base"></i>
+                            <span id="copy-btn-label">Salin Script Otomatis</span>
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             PANEL 2: AUTO-FILL DATA PELENGKAP SISWA E-RAPOR SD
+        ========================================================== -->
+        <div id="panel-erapor" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-sm sm:text-base font-bold text-slate-900">Auto-Fill Data Pelengkap Siswa — e-Rapor SD</h2>
+                        <span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-rose-100 text-rose-800">e-Rapor SD</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">Pengisian Massal Otomatis dari Excel Berdasarkan Pencocokan Nama Siswa</p>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="downloadEraporTemplate()" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-colors cursor-pointer">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Download Template Excel</span>
+                    </button>
+                    <button type="button" onclick="resetEraporApp()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span class="hidden sm:inline">Reset</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Banner Panduan Singkat -->
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-start gap-3.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid fa-lightbulb text-base"></i>
+                    </div>
+                    <div class="text-xs sm:text-sm text-amber-900 space-y-1">
+                        <p class="font-bold">Tips Penting Sebelum Menjalankan di e-Rapor (<code class="bg-amber-100 px-1.5 py-0.5 rounded text-amber-950">localhost:8535/data_siswa</code>):</p>
+                        <p class="text-amber-800">Pada halaman Data Siswa e-Rapor, klik tombol merah <strong>"Show all rows"</strong> di atas tabel agar seluruh siswa dari semua kelas tampil dalam satu halaman sehingga semua nama dapat diproses sekaligus.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Langkah 1 & Langkah 2 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 space-y-6">
+                    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between">
+                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                                Unggah File Excel Data Pelengkap
+                            </h3>
+                            <span id="erapor-file-badge" class="hidden text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700"></span>
                         </div>
 
-                        <!-- Kotak Script -->
-                        <div>
-                            <label for="script-output" class="block text-xs font-bold text-slate-700 mb-1">Kode Siap Tempel (Console)</label>
-                            <textarea id="script-output" readonly rows="8" class="w-full rounded-xl bg-slate-900 text-emerald-400 p-3 text-xs font-mono leading-relaxed border border-slate-700 focus:outline-none resize-none"></textarea>
+                        <div class="p-5 space-y-5">
+                            <div id="erapor-dropzone" onclick="document.getElementById('erapor-excel-input').click()" class="border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-2xl p-6 sm:p-8 text-center transition-all cursor-pointer bg-slate-50/50 hover:bg-indigo-50/30 group">
+                                <input type="file" id="erapor-excel-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleEraporFileUpload(event)">
+                                <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-600 group-hover:scale-105 transition-transform flex items-center justify-center mx-auto mb-3">
+                                    <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+                                </div>
+                                <p class="text-sm sm:text-base font-semibold text-slate-800">Klik untuk memilih file Excel atau seret file ke sini</p>
+                                <p class="text-xs text-slate-500 mt-1">Mendukung format <strong>.xlsx</strong>, <strong>.xls</strong>, atau <strong>.csv</strong> (Header kolom otomatis dikenali)</p>
+                                <div class="mt-4 inline-flex items-center gap-2 text-xs text-indigo-600 font-medium bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-2xs">
+                                    <i class="fa-solid fa-circle-info"></i>
+                                    <span>Belum punya formatnya? Klik <strong>Download Template Excel</strong> di atas</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-3.5">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-sliders text-indigo-600"></i>
+                                    Pengaturan Pemrosesan Otomatis
+                                </h4>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                    <div class="bg-white p-3 rounded-xl border border-slate-200">
+                                        <label for="erapor-opt-match-mode" class="block text-xs font-semibold text-slate-700 mb-1">Mode Pencocokan Nama</label>
+                                        <select id="erapor-opt-match-mode" onchange="regenerateEraporScript()" class="w-full text-xs sm:text-sm rounded-lg border-slate-300 bg-slate-50 py-1.5 px-2.5 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                            <option value="fuzzy" selected>Toleran Typo (Beda 1–2 Huruf)</option>
+                                            <option value="exact">Persis Sama (Exact Match)</option>
+                                        </select>
+                                        <p class="text-[11px] text-slate-500 mt-1">Nama kurang/lebih 1–2 huruf tetap otomatis diisi.</p>
+                                    </div>
+
+                                    <div class="bg-white p-3 rounded-xl border border-slate-200">
+                                        <label for="erapor-opt-empty-mode" class="block text-xs font-semibold text-slate-700 mb-1">Jika Kolom di Excel Kosong</label>
+                                        <select id="erapor-opt-empty-mode" onchange="regenerateEraporScript()" class="w-full text-xs sm:text-sm rounded-lg border-slate-300 bg-slate-50 py-1.5 px-2.5 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                            <option value="skip" selected>Lewati (Pertahankan data lama)</option>
+                                            <option value="overwrite">Timpa (Kosongkan isian di e-Rapor)</option>
+                                        </select>
+                                        <p class="text-[11px] text-slate-500 mt-1">Aman agar data yang sudah terisi tidak terhapus.</p>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white p-3 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <div>
+                                        <label for="erapor-opt-delay" class="text-xs font-semibold text-slate-700">Jeda Antar Siswa (milidetik)</label>
+                                        <p class="text-[11px] text-slate-500">Standar <strong>1200 ms</strong> agar proses simpan database localhost berjalan stabil.</p>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <input type="number" id="erapor-opt-delay" value="1200" min="400" max="5000" step="100" onchange="regenerateEraporScript()" class="w-24 text-sm font-mono font-semibold text-center rounded-lg border border-slate-300 py-1.5 px-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                        <span class="text-xs text-slate-500">ms</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
+                    </section>
+                </div>
+
+                <div class="lg:col-span-5 space-y-6">
+                    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-full">
+                        <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between">
+                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                                Jalankan di e-Rapor SD
+                            </h3>
+                            <span id="erapor-script-status-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Menunggu Excel</span>
+                        </div>
+
+                        <div class="p-5 flex-grow flex flex-col justify-between space-y-5">
+                            <ol class="space-y-3 text-xs sm:text-sm text-slate-700">
+                                <li class="flex items-start gap-3">
+                                    <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                    <span>Unggah file Excel di sebelah kiri hingga daftar siswa muncul pada tabel preview di bawah.</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                    <span>Klik tombol <strong>"Salin Script Otomatis"</strong> di bawah ini.</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                    <span>Buka tab <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">localhost:8535/data_siswa</code>, klik <strong>"Show all rows"</strong>, lalu tekan <strong>F12</strong> dan buka tab <strong>Console</strong>.</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+                                    <span>Tempel (<strong>Ctrl+V</strong>) lalu tekan <strong>Enter</strong>. Panel progres otomatis akan muncul dan mengisi seluruh data siswa!</span>
+                                </li>
+                            </ol>
+
+                            <div class="space-y-3 pt-2">
+                                <textarea id="erapor-generated-script" readonly rows="5" placeholder="Script otomatisasi akan dibuat secara otomatis setelah Anda mengunggah file Excel..." class="w-full rounded-xl bg-slate-900 text-emerald-400 p-3.5 text-xs font-mono leading-relaxed border border-slate-700 focus:outline-none resize-none"></textarea>
+
+                                <button type="button" id="erapor-btn-copy-script" onclick="copyEraporGeneratedScript()" disabled class="w-full py-3 px-4 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                    <i class="fa-regular fa-copy text-base"></i>
+                                    <span>Salin Script Otomatis</span>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- Bagian 3: Tabel Preview Data Excel -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-table text-indigo-600"></i>
+                            Preview Data Excel Siap Proses
+                        </h3>
+                        <p id="erapor-preview-subtitle" class="text-xs text-slate-500 mt-0.5">Belum ada file Excel yang dimuat.</p>
                     </div>
 
-                    <!-- Tombol Salin Script -->
-                    <button type="button" onclick="copyDapodikScript()" class="w-full py-3 px-4 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
-                        <i class="fa-regular fa-copy text-base"></i>
-                        <span id="copy-btn-label">Salin Script Otomatis</span>
-                    </button>
+                    <div id="erapor-preview-stats" class="hidden flex flex-wrap items-center gap-2">
+                        <span id="erapor-stat-total-rows" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">0 Siswa</span>
+                        <span id="erapor-stat-valid-cols" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">0 Kolom Terdeteksi</span>
+                    </div>
+                </div>
+
+                <div id="erapor-preview-container" class="overflow-x-auto max-h-[440px]">
+                    <div class="py-14 px-4 text-center">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-solid fa-table-list text-2xl"></i>
+                        </div>
+                        <h4 class="text-sm font-semibold text-slate-700">Tabel Preview Masih Kosong</h4>
+                        <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">Unggah file Excel Anda pada bagian di atas untuk memeriksa kecocokan kolom sebelum menyalin script ke e-Rapor.</p>
+                    </div>
                 </div>
             </section>
         </div>
@@ -276,7 +474,7 @@
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p><strong>Auto-Fill Ekskul Dapodik</strong> — Ekstra mengikuti data Excel yang diimpor tanpa data tertanam.</p>
+            <p><strong>Auto-Fill Dapodik &amp; e-Rapor SD</strong> — Seluruh data Excel diproses lokal di browser Anda.</p>
             <div class="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-1 text-slate-600">
                 <span>Pengembang: <strong class="text-slate-800">Jiddan Fathur Rozaq</strong></span>
                 <span class="hidden sm:inline text-slate-300">|</span>
@@ -292,13 +490,36 @@
         const QRIS_IMAGE_SRC = "https://raw.githubusercontent.com/ROZQ-CO/tools-input-ekstra-dapodik/main/Q-RIS.jpeg";
         const QRIS_TEXT = "Scan QRIS di atas apabila berkenan mendukung pengembangan alat ini, lalu klik OKE.";
 
-        const STORAGE_KEY = 'dapodik_ekskul_excel_only_v1';
+        const TAB_STORAGE_KEY = 'rozq_autofill_active_tab_v1';
+        const EKSKUL_STORAGE_KEY = 'dapodik_ekskul_excel_only_v1';
 
-        // State kosong tanpa data tertanam
-        let ekskulState = {};
-        let activeEkskulKey = '';
-        let sourceFileName = '';
+        /* =========================================================
+           SWITCHER TAB (EKSKUL DAPODIK / PELENGKAP E-RAPOR SD)
+        ========================================================== */
+        function switchToolTab(tabName) {
+            const isErapor = tabName === 'erapor';
+            document.getElementById('panel-ekskul').classList.toggle('hidden', isErapor);
+            document.getElementById('panel-erapor').classList.toggle('hidden', !isErapor);
 
+            const btnEkskul = document.getElementById('tab-btn-ekskul');
+            const btnErapor = document.getElementById('tab-btn-erapor');
+
+            if (!isErapor) {
+                btnEkskul.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-700 text-white shadow-xs transition-all cursor-pointer';
+                btnErapor.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer';
+            } else {
+                btnErapor.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-700 text-white shadow-xs transition-all cursor-pointer';
+                btnEkskul.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer';
+            }
+
+            try {
+                localStorage.setItem(TAB_STORAGE_KEY, isErapor ? 'erapor' : 'ekskul');
+            } catch (e) {}
+        }
+
+        /* =========================================================
+           MODAL QRIS & UTILITAS UMUM
+        ========================================================== */
         function initQrisModal() {
             const imgEl = document.getElementById('qris-image');
             const placeholderEl = document.getElementById('qris-placeholder');
@@ -336,9 +557,39 @@
             modal.classList.remove('flex');
         }
 
-        function loadState() {
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-emerald-600' : (type === 'warn' || type === 'warning') ? 'bg-amber-600' : type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+            toast.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-200 pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>${escapeHtml(msg)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 220);
+            }, 2400);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        /* =========================================================
+           LOGIKA 1: AUTO-FILL EKSKUL DAPODIK
+        ========================================================== */
+        let ekskulState = {};
+        let activeEkskulKey = '';
+        let sourceFileName = '';
+
+        function loadEkskulState() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
+                const raw = localStorage.getItem(EKSKUL_STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     ekskulState = parsed.data && typeof parsed.data === 'object' ? parsed.data : {};
@@ -350,45 +601,23 @@
                     return;
                 }
             } catch (e) {
-                console.warn('Gagal memuat state:', e);
+                console.warn('Gagal memuat state ekskul:', e);
             }
             ekskulState = {};
             activeEkskulKey = '';
             sourceFileName = '';
         }
 
-        function saveState() {
+        function saveEkskulState() {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                localStorage.setItem(EKSKUL_STORAGE_KEY, JSON.stringify({
                     data: ekskulState,
                     activeKey: activeEkskulKey,
                     fileName: sourceFileName
                 }));
             } catch (e) {
-                console.warn('Gagal menyimpan state:', e);
+                console.warn('Gagal menyimpan state ekskul:', e);
             }
-        }
-
-        function showToast(msg, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const bg = type === 'success' ? 'bg-emerald-600' : type === 'warn' ? 'bg-amber-600' : 'bg-slate-900';
-            toast.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-200 pointer-events-auto`;
-            toast.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>${escapeHtml(msg)}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(8px)';
-                setTimeout(() => toast.remove(), 220);
-            }, 2200);
-        }
-
-        function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
         }
 
         function cleanInputLine(line) {
@@ -409,7 +638,7 @@
                 .filter(Boolean);
         }
 
-        function downloadExcelTemplate() {
+        function downloadEkskulTemplate() {
             const wb = XLSX.utils.book_new();
             const headers = [['NO', 'NAMA', 'KELAS']];
             const ws = XLSX.utils.aoa_to_sheet(headers);
@@ -481,8 +710,7 @@
                     for (const sheetName of wb.SheetNames) {
                         const key = String(sheetName || '').trim().toUpperCase();
                         if (!key) continue;
-                        const names = extractNamesFromSheet(wb.Sheets[sheetName]);
-                        nextState[key] = names;
+                        nextState[key] = extractNamesFromSheet(wb.Sheets[sheetName]);
                     }
 
                     ekskulState = nextState;
@@ -490,8 +718,8 @@
                     const keys = Object.keys(ekskulState);
                     activeEkskulKey = keys[0] || '';
 
-                    saveState();
-                    refreshAllUI();
+                    saveEkskulState();
+                    refreshEkskulUI();
                     showToast(`Diimpor ${keys.length} ekskul dari "${file.name}"`, 'success');
                 } catch (err) {
                     console.error(err);
@@ -513,8 +741,8 @@
             }
             activeEkskulKey = key;
             if (!sourceFileName) sourceFileName = 'Input Manual';
-            saveState();
-            refreshAllUI();
+            saveEkskulState();
+            refreshEkskulUI();
             showToast(`Ekskul "${key}" ditambahkan`, 'success');
         }
 
@@ -524,21 +752,21 @@
             delete ekskulState[removedKey];
             const keys = Object.keys(ekskulState);
             activeEkskulKey = keys[0] || '';
-            saveState();
-            refreshAllUI();
+            saveEkskulState();
+            refreshEkskulUI();
             showToast(`Ekskul "${removedKey}" dihapus`, 'warn');
         }
 
-        function clearAllData() {
+        function clearAllEkskulData() {
             ekskulState = {};
             activeEkskulKey = '';
             sourceFileName = '';
-            localStorage.removeItem(STORAGE_KEY);
-            refreshAllUI();
-            showToast('Semua data dikosongkan', 'warn');
+            localStorage.removeItem(EKSKUL_STORAGE_KEY);
+            refreshEkskulUI();
+            showToast('Semua data ekskul dikosongkan', 'warn');
         }
 
-        function renderStats() {
+        function renderEkskulStats() {
             const keys = Object.keys(ekskulState);
             let totalEntries = 0;
             let filledGroups = 0;
@@ -562,7 +790,7 @@
             document.getElementById('stat-empty-groups').textContent = emptyGroups;
         }
 
-        function renderSelectorControls() {
+        function renderEkskulSelectorControls() {
             const keys = Object.keys(ekskulState);
             const dropdown = document.getElementById('select-ekskul-dropdown');
             const chipsContainer = document.getElementById('ekskul-chips-container');
@@ -611,11 +839,11 @@
 
         function selectEkskul(key) {
             activeEkskulKey = key || '';
-            saveState();
-            refreshAllUI();
+            saveEkskulState();
+            refreshEkskulUI();
         }
 
-        function renderEditor() {
+        function renderEkskulEditor() {
             const list = activeEkskulKey ? (ekskulState[activeEkskulKey] || []) : [];
             document.getElementById('editor-title').textContent = activeEkskulKey
                 ? `Daftar Anggota — ${activeEkskulKey}`
@@ -813,8 +1041,8 @@
             }
             ekskulState[activeEkskulKey] = [...(ekskulState[activeEkskulKey] || []), ...newNames];
             quickEl.value = '';
-            saveState();
-            refreshAllUI();
+            saveEkskulState();
+            refreshEkskulUI();
             showToast(`${newNames.length} nama ditambahkan ke ${activeEkskulKey}`, 'success');
         }
 
@@ -822,9 +1050,9 @@
             if (!activeEkskulKey) return;
             const editorEl = document.getElementById('ekskul-names-editor');
             ekskulState[activeEkskulKey] = parseLinesToNames(editorEl.value);
-            saveState();
-            renderStats();
-            renderSelectorControls();
+            saveEkskulState();
+            renderEkskulStats();
+            renderEkskulSelectorControls();
             document.getElementById('editor-count-badge').textContent = `${ekskulState[activeEkskulKey].length} Anggota`;
             updateGeneratedScript();
         }
@@ -843,8 +1071,8 @@
             }
             const removed = current.length - unique.length;
             ekskulState[activeEkskulKey] = unique;
-            saveState();
-            refreshAllUI();
+            saveEkskulState();
+            refreshEkskulUI();
             showToast(removed > 0 ? `${removed} nama ganda dihapus` : 'Tidak ada nama ganda');
         }
 
@@ -855,16 +1083,627 @@
             });
         }
 
-        function refreshAllUI() {
-            renderStats();
-            renderSelectorControls();
-            renderEditor();
+        function refreshEkskulUI() {
+            renderEkskulStats();
+            renderEkskulSelectorControls();
+            renderEkskulEditor();
             updateGeneratedScript();
         }
 
-        // Inisialisasi kosong tanpa data tertanam + tampilkan modal QRIS
-        loadState();
-        refreshAllUI();
+        /* =========================================================
+           LOGIKA 2: AUTO-FILL DATA PELENGKAP SISWA E-RAPOR SD
+        ========================================================== */
+        const eraporData = {
+            fileName: '',
+            students: [],
+            detectedColumns: []
+        };
+
+        const ERAPOR_FIELD_DEFINITIONS = [
+            {
+                key: 'nm_siswa',
+                label: 'Nama Siswa',
+                aliases: ['nama', 'nama siswa', 'nm siswa', 'nm_siswa', 'nama lengkap', 'peserta didik', 'nama peserta didik']
+            },
+            {
+                key: 'alamat_siswa',
+                label: 'Alamat Siswa',
+                aliases: ['alamat', 'alamat siswa', 'alamat_siswa', 'alamat tinggal', 'domisili']
+            },
+            {
+                key: 'status_dalam_kel',
+                label: 'Status Keluarga',
+                aliases: ['status dalam keluarga', 'status keluarga', 'status_dalam_kel', 'status', 'status anak']
+            },
+            {
+                key: 'anak_ke',
+                label: 'Anak ke',
+                aliases: ['anak ke', 'anak_ke', 'anak ke-', 'urutan anak']
+            },
+            {
+                key: 'sekolah_asal',
+                label: 'Asal Sekolah',
+                aliases: ['asal sekolah', 'sekolah asal', 'sekolah_asal', 'tk asal', 'tk', 'paud', 'asal tk']
+            },
+            {
+                key: 'diterima_kelas',
+                label: 'Diterima di Kelas',
+                aliases: ['diterima di kelas', 'diterima kelas', 'diterima_kelas', 'kelas diterima', 'awal kelas']
+            },
+            {
+                key: 'alamat_ortu',
+                label: 'Alamat Ortu',
+                aliases: ['alamat ortu', 'alamat_ortu', 'alamat orang tua', 'alamat orangtua']
+            },
+            {
+                key: 'telepon_ortu',
+                label: 'Telepon Ortu',
+                aliases: ['telepon ortu', 'telepon_ortu', 'telp ortu', 'no hp ortu', 'hp ortu', 'no telp ortu', 'telepon orang tua', 'wa ortu']
+            },
+            {
+                key: 'alamat_wali',
+                label: 'Alamat Wali',
+                aliases: ['alamat wali', 'alamat_wali']
+            },
+            {
+                key: 'telepon_wali',
+                label: 'Telepon Wali',
+                aliases: ['telepon wali', 'telepon_wali', 'telp wali', 'no hp wali', 'hp wali', 'no telp wali', 'wa wali']
+            }
+        ];
+
+        const eraporDropzone = document.getElementById('erapor-dropzone');
+        ['dragenter', 'dragover'].forEach(evtName => {
+            eraporDropzone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                eraporDropzone.classList.add('dropzone-active');
+            });
+        });
+        ['dragleave', 'drop'].forEach(evtName => {
+            eraporDropzone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                eraporDropzone.classList.remove('dropzone-active');
+            });
+        });
+        eraporDropzone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files && files.length > 0) {
+                processEraporExcelFile(files[0]);
+            }
+        });
+
+        function downloadEraporTemplate() {
+            const headers = [
+                'Nama Siswa',
+                'Alamat Siswa',
+                'Status dalam Keluarga',
+                'Anak ke',
+                'Asal Sekolah',
+                'Diterima di Kelas',
+                'Alamat Ortu',
+                'Telepon Ortu',
+                'Alamat Wali',
+                'Telepon Wali'
+            ];
+
+            const sampleRows = [
+                [
+                    'ALVIN FAREZA RAMADHAN',
+                    'Jl. Raya Ngawi - Caruban No. 12, Kasreman',
+                    'Anak Kandung',
+                    '1',
+                    'TK INSAN MANDIRI',
+                    'I',
+                    'Jl. Raya Ngawi - Caruban No. 12, Kasreman',
+                    '081234567890',
+                    '',
+                    ''
+                ],
+                [
+                    'CITRA AZIZAH MARYANI',
+                    'Dusun Krajan RT 02 RW 01, Geneng',
+                    'Anak Kandung',
+                    '2',
+                    'TK DHARMAWANITA GENENG 2',
+                    'I',
+                    'Dusun Krajan RT 02 RW 01, Geneng',
+                    '085678901234',
+                    '',
+                    ''
+                ]
+            ];
+
+            const ws = XLSX.utils.aoa_to_sheet([headers, ...sampleRows]);
+            ws['!cols'] = [
+                { wch: 28 }, { wch: 36 }, { wch: 22 }, { wch: 10 }, { wch: 28 },
+                { wch: 18 }, { wch: 36 }, { wch: 16 }, { wch: 28 }, { wch: 16 }
+            ];
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Data Pelengkap Siswa');
+            XLSX.writeFile(wb, 'Template_Data_Pelengkap_Siswa_eRapor.xlsx');
+
+            showToast('Template Excel e-Rapor berhasil diunduh!', 'success');
+        }
+
+        function handleEraporFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                processEraporExcelFile(file);
+            }
+        }
+
+        function processEraporExcelFile(file) {
+            eraporData.fileName = file.name;
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+
+                    const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+                    if (!rows || rows.length < 2) {
+                        showToast('File Excel kosong atau tidak memiliki baris data.', 'error');
+                        return;
+                    }
+
+                    let headerRowIndex = 0;
+                    for (let i = 0; i < Math.min(5, rows.length); i++) {
+                        const rowStr = rows[i].join(' ').toLowerCase();
+                        if (rowStr.includes('nama')) {
+                            headerRowIndex = i;
+                            break;
+                        }
+                    }
+
+                    const rawHeaders = rows[headerRowIndex].map(h => String(h || '').trim());
+                    const columnMapping = {};
+                    const detectedSet = new Set();
+
+                    rawHeaders.forEach((headerText, colIdx) => {
+                        const cleanHeader = headerText.toLowerCase().replace(/[^a-z0-9\s_]/g, '').trim();
+                        if (!cleanHeader) return;
+
+                        for (const field of ERAPOR_FIELD_DEFINITIONS) {
+                            if (field.aliases.includes(cleanHeader)) {
+                                columnMapping[colIdx] = field.key;
+                                detectedSet.add(field.key);
+                                break;
+                            }
+                        }
+                    });
+
+                    if (!detectedSet.has('nm_siswa')) {
+                        showToast('Kolom "Nama Siswa" tidak ditemukan di baris header Excel!', 'error');
+                        return;
+                    }
+
+                    const parsedStudents = [];
+                    for (let r = headerRowIndex + 1; r < rows.length; r++) {
+                        const row = rows[r];
+                        if (!row || row.length === 0) continue;
+
+                        const studentObj = {};
+                        Object.entries(columnMapping).forEach(([colIdx, fieldKey]) => {
+                            let val = row[colIdx];
+                            val = (val === null || val === undefined) ? '' : String(val).trim();
+                            studentObj[fieldKey] = val;
+                        });
+
+                        if (studentObj.nm_siswa && studentObj.nm_siswa.length > 0) {
+                            parsedStudents.push(studentObj);
+                        }
+                    }
+
+                    if (parsedStudents.length === 0) {
+                        showToast('Tidak ada data nama siswa yang valid di dalam file Excel.', 'warning');
+                        return;
+                    }
+
+                    eraporData.students = parsedStudents;
+                    eraporData.detectedColumns = ERAPOR_FIELD_DEFINITIONS.filter(f => detectedSet.has(f.key));
+
+                    updateEraporUIAfterParse();
+                    showToast(`Berhasil membaca ${parsedStudents.length} data siswa dari Excel!`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Gagal membaca file Excel. Pastikan format file valid.', 'error');
+                }
+            };
+
+            reader.readAsArrayBuffer(file);
+        }
+
+        function updateEraporUIAfterParse() {
+            const fileBadge = document.getElementById('erapor-file-badge');
+            fileBadge.textContent = eraporData.fileName;
+            fileBadge.classList.remove('hidden');
+
+            document.getElementById('erapor-preview-subtitle').textContent = `File: ${eraporData.fileName} — Menampilkan seluruh data yang siap dicocokkan dengan e-Rapor.`;
+            document.getElementById('erapor-preview-stats').classList.remove('hidden');
+            document.getElementById('erapor-stat-total-rows').textContent = `${eraporData.students.length} Siswa`;
+            document.getElementById('erapor-stat-valid-cols').textContent = `${eraporData.detectedColumns.length} Kolom Terdeteksi`;
+
+            const scriptBadge = document.getElementById('erapor-script-status-badge');
+            scriptBadge.textContent = 'Siap Disalin';
+            scriptBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+
+            document.getElementById('erapor-btn-copy-script').disabled = false;
+
+            renderEraporPreviewTable();
+            regenerateEraporScript();
+        }
+
+        function renderEraporPreviewTable() {
+            const container = document.getElementById('erapor-preview-container');
+            const cols = eraporData.detectedColumns;
+
+            let html = `
+                <table class="min-w-full divide-y divide-slate-200 text-xs">
+                    <thead class="bg-slate-100 sticky top-0 z-10">
+                        <tr>
+                            <th class="px-3.5 py-3 text-left font-bold text-slate-600 uppercase tracking-wider w-12">No</th>
+            `;
+
+            cols.forEach(col => {
+                html += `<th class="px-3.5 py-3 text-left font-bold text-slate-700 uppercase tracking-wider whitespace-nowrap">${escapeHtml(col.label)}</th>`;
+            });
+
+            html += `</tr></thead><tbody class="divide-y divide-slate-100 bg-white">`;
+
+            eraporData.students.forEach((student, idx) => {
+                html += `<tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-3.5 py-2.5 font-mono text-slate-500">${idx + 1}</td>`;
+
+                cols.forEach(col => {
+                    const val = student[col.key] || '';
+                    if (col.key === 'nm_siswa') {
+                        html += `<td class="px-3.5 py-2.5 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(val)}</td>`;
+                    } else if (val === '') {
+                        html += `<td class="px-3.5 py-2.5 text-slate-300 italic whitespace-nowrap">- kosong -</td>`;
+                    } else {
+                        html += `<td class="px-3.5 py-2.5 text-slate-700 max-w-xs truncate" title="${escapeHtml(val)}">${escapeHtml(val)}</td>`;
+                    }
+                });
+
+                html += `</tr>`;
+            });
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        function regenerateEraporScript() {
+            if (eraporData.students.length === 0) return;
+
+            const matchMode = document.getElementById('erapor-opt-match-mode').value;
+            const emptyMode = document.getElementById('erapor-opt-empty-mode').value;
+            const delayMs = Math.max(400, parseInt(document.getElementById('erapor-opt-delay').value, 10) || 1200);
+
+            const payloadJson = JSON.stringify(eraporData.students);
+
+            const runnerCode = `(async function() {
+    const EXCEL_DATA = ${payloadJson};
+    const CONFIG = {
+        fuzzyMatch: ${matchMode === 'fuzzy'},
+        skipEmpty: ${emptyMode === 'skip'},
+        delayMs: ${delayMs}
+    };
+
+    if (!window.location.href.includes('data_siswa')) {
+        console.warn('[Auto-Fill e-Rapor] Pastikan Anda berada di halaman localhost:8535/data_siswa');
+    }
+
+    const oldHud = document.getElementById('erapor-autofill-hud');
+    if (oldHud) oldHud.remove();
+
+    let isPaused = false;
+    let isStopped = false;
+
+    const hud = document.createElement('div');
+    hud.id = 'erapor-autofill-hud';
+    hud.style.cssText = 'position:fixed;bottom:20px;right:20px;width:380px;max-width:92vw;background:#1e293b;color:#f8fafc;border-radius:14px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.4);z-index:999999;font-family:system-ui,-apple-system,sans-serif;border:1px solid #334155;overflow:hidden;';
+    hud.innerHTML = \`
+        <div style="background:#881337;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:13px;letter-spacing:0.3px;">⚡ Auto-Fill Data Pelengkap e-Rapor</strong>
+            <span id="hud-pct" style="font-size:12px;background:rgba(0,0,0,0.25);padding:2px 8px;border-radius:99px;font-weight:700;">0%</span>
+        </div>
+        <div style="padding:14px 16px;font-size:12px;">
+            <div style="width:100%;height:8px;background:#334155;border-radius:99px;overflow:hidden;margin-bottom:10px;">
+                <div id="hud-bar" style="width:0%;height:100%;background:#10b981;transition:width 0.3s;"></div>
+            </div>
+            <div id="hud-status" style="color:#e2e8f0;font-weight:600;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Memindai tabel siswa...</div>
+            <div style="display:flex;gap:12px;color:#94a3b8;font-size:11px;margin-bottom:12px;">
+                <span>✅ Berhasil: <b id="hud-ok" style="color:#34d399;">0</b></span>
+                <span>⏭️ Lewat/Tdk Ada: <b id="hud-skip" style="color:#fbbf24;">0</b></span>
+                <span>📋 Total Tabel: <b id="hud-total" style="color:#f8fafc;">0</b></span>
+            </div>
+            <div id="hud-controls" style="display:flex;gap:8px;">
+                <button id="hud-btn-pause" style="flex:1;padding:6px 10px;border:none;border-radius:8px;background:#3b82f6;color:white;font-weight:600;font-size:12px;cursor:pointer;">Jeda (Pause)</button>
+                <button id="hud-btn-stop" style="flex:1;padding:6px 10px;border:none;border-radius:8px;background:#ef4444;color:white;font-weight:600;font-size:12px;cursor:pointer;">Hentikan</button>
+            </div>
+            <div id="hud-report" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid #334155;max-height:160px;overflow-y:auto;font-size:11px;color:#cbd5e1;"></div>
+        </div>
+    \`;
+    document.body.appendChild(hud);
+
+    const btnPause = document.getElementById('hud-btn-pause');
+    const btnStop = document.getElementById('hud-btn-stop');
+
+    btnPause.onclick = () => {
+        isPaused = !isPaused;
+        btnPause.textContent = isPaused ? 'Lanjutkan' : 'Jeda (Pause)';
+        btnPause.style.background = isPaused ? '#10b981' : '#3b82f6';
+    };
+
+    btnStop.onclick = () => {
+        isStopped = true;
+        document.getElementById('hud-status').textContent = 'Menghentikan proses...';
+    };
+
+    const sleep = ms => new Promise(res => setTimeout(res, ms));
+
+    function normalizeStr(s) {
+        return String(s || '').toLowerCase().replace(/[^a-z0-9\\s]/g, ' ').replace(/\\s+/g, ' ').trim();
+    }
+
+    function levenshtein(a, b) {
+        if (a === b) return 0;
+        if (!a.length) return b.length;
+        if (!b.length) return a.length;
+        const m = Array.from({ length: b.length + 1 }, (_, i) => [i]);
+        for (let j = 0; j <= a.length; j++) m[0][j] = j;
+        for (let i = 1; i <= b.length; i++) {
+            for (let j = 1; j <= a.length; j++) {
+                const cost = b[i - 1] === a[j - 1] ? 0 : 1;
+                m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + cost);
+            }
+        }
+        return m[b.length][a.length];
+    }
+
+    const excelList = EXCEL_DATA.map(item => ({
+        raw: item,
+        norm: normalizeStr(item.nm_siswa),
+        matchedToTable: false
+    }));
+
+    function findMatchInExcel(tableName) {
+        const normTable = normalizeStr(tableName);
+        if (!normTable) return null;
+
+        const exact = excelList.find(e => e.norm === normTable);
+        if (exact) return { entry: exact, diff: 0 };
+
+        if (CONFIG.fuzzyMatch && normTable.length > 3) {
+            const maxAllowed = normTable.length <= 5 ? 1 : 2;
+            let best = null;
+            let minDiff = Infinity;
+            for (const e of excelList) {
+                if (Math.abs(e.norm.length - normTable.length) > maxAllowed) continue;
+                const d = levenshtein(normTable, e.norm);
+                if (d > 0 && d <= maxAllowed && d < minDiff) {
+                    minDiff = d;
+                    best = e;
+                }
+            }
+            if (best) return { entry: best, diff: minDiff };
+        }
+        return null;
+    }
+
+    function setSelectSmart(selectEl, rawVal) {
+        if (!selectEl || !rawVal) return;
+        const target = String(rawVal).trim().toLowerCase();
+        const romanMap = { '1': 'i', '2': 'ii', '3': 'iii', '4': 'iv', '5': 'v', '6': 'vi', 'i': '1', 'ii': '2', 'iii': '3', 'iv': '4', 'v': '5', 'vi': '6' };
+        const altTarget = romanMap[target] || target;
+
+        for (const opt of selectEl.options) {
+            const optVal = opt.value.trim().toLowerCase();
+            const optText = opt.text.trim().toLowerCase();
+            if (optVal === target || optText === target || optVal === altTarget || optText === altTarget) {
+                selectEl.value = opt.value;
+                selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+                return;
+            }
+        }
+    }
+
+    function setInputSmart(inputEl, rawVal) {
+        if (!inputEl) return;
+        inputEl.value = rawVal;
+        inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+        inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    async function waitForModalReady(expectedName, timeoutMs = 6000) {
+        const start = Date.now();
+        while (Date.now() - start < timeoutMs) {
+            const nameInput = document.querySelector('.modal input[name="nm_siswa"]');
+            const addrInput = document.querySelector('.modal input[name="alamat_siswa"]');
+            if (nameInput && addrInput && normalizeStr(nameInput.value) === normalizeStr(expectedName)) {
+                return true;
+            }
+            await sleep(150);
+        }
+        return false;
+    }
+
+    const tableRows = [...document.querySelectorAll('table tbody tr')].filter(tr => {
+        return tr.querySelector('a[onclick*="edit_siswa"]');
+    });
+
+    document.getElementById('hud-total').textContent = tableRows.length;
+
+    if (tableRows.length === 0) {
+        document.getElementById('hud-status').textContent = '❌ Baris siswa tidak ditemukan di tabel!';
+        return;
+    }
+
+    let successCount = 0;
+    let skippedCount = 0;
+    const notInExcelList = [];
+
+    for (let i = 0; i < tableRows.length; i++) {
+        while (isPaused && !isStopped) {
+            await sleep(300);
+        }
+        if (isStopped) break;
+
+        const tr = tableRows[i];
+        const cells = tr.querySelectorAll('td');
+        const studentName = cells[1] ? cells[1].innerText.trim() : '';
+        const editLink = tr.querySelector('a[onclick*="edit_siswa"]');
+
+        const pct = Math.round(((i + 1) / tableRows.length) * 100);
+        document.getElementById('hud-bar').style.width = pct + '%';
+        document.getElementById('hud-pct').textContent = pct + '%';
+        document.getElementById('hud-status').textContent = \`[\${i + 1}/\${tableRows.length}] Mengecek: \${studentName}\`;
+
+        const matchResult = findMatchInExcel(studentName);
+
+        if (!matchResult || !editLink) {
+            skippedCount++;
+            notInExcelList.push(studentName);
+            document.getElementById('hud-skip').textContent = skippedCount;
+            continue;
+        }
+
+        matchResult.entry.matchedToTable = true;
+        const rowData = matchResult.entry.raw;
+
+        document.getElementById('hud-status').textContent = \`[\${i + 1}/\${tableRows.length}] Mengisi: \${studentName}\` + (matchResult.diff > 0 ? \` (mirip beda \${matchResult.diff} huruf)\` : '');
+
+        editLink.click();
+
+        const isReady = await waitForModalReady(studentName, 6000);
+        if (!isReady) {
+            skippedCount++;
+            document.getElementById('hud-skip').textContent = skippedCount;
+            continue;
+        }
+
+        const textFields = ['alamat_siswa', 'anak_ke', 'sekolah_asal', 'alamat_ortu', 'telepon_ortu', 'alamat_wali', 'telepon_wali'];
+        textFields.forEach(fieldName => {
+            const val = rowData[fieldName];
+            if (val !== undefined) {
+                if (CONFIG.skipEmpty && String(val).trim() === '') return;
+                const el = document.querySelector(\`.modal input[name="\${fieldName}"]\`);
+                setInputSmart(el, val);
+            }
+        });
+
+        const selectFields = ['status_dalam_kel', 'diterima_kelas'];
+        selectFields.forEach(fieldName => {
+            const val = rowData[fieldName];
+            if (val !== undefined) {
+                if (CONFIG.skipEmpty && String(val).trim() === '') return;
+                const el = document.querySelector(\`.modal select[name="\${fieldName}"]\`);
+                setSelectSmart(el, val);
+            }
+        });
+
+        await sleep(250);
+
+        const saveBtn = document.querySelector('.modal button[onclick*="simpan"]');
+        if (saveBtn) {
+            saveBtn.click();
+        } else if (typeof window.simpan === 'function') {
+            window.simpan();
+        }
+
+        successCount++;
+        document.getElementById('hud-ok').textContent = successCount;
+
+        await sleep(CONFIG.delayMs);
+    }
+
+    btnPause.style.display = 'none';
+    btnStop.textContent = 'Tutup Panel';
+    btnStop.style.background = '#475569';
+    btnStop.onclick = () => hud.remove();
+
+    document.getElementById('hud-status').textContent = isStopped ? '⏹️ Proses dihentikan pengguna.' : '🎉 Selesai memproses seluruh daftar!';
+
+    const unUsedExcel = excelList.filter(e => !e.matchedToTable).map(e => e.raw.nm_siswa);
+    const reportEl = document.getElementById('hud-report');
+    reportEl.style.display = 'block';
+
+    let reportHtml = \`<div style="margin-bottom:6px;color:#34d399;font-weight:700;">Ringkasan Akhir: \${successCount} berhasil diperbarui.</div>\`;
+    if (notInExcelList.length > 0) {
+        reportHtml += \`<div style="margin-bottom:6px;"><b style="color:#fbbf24;">Nama di e-Rapor tidak ada di Excel (\${notInExcelList.length}):</b><br>\${notInExcelList.join(', ')}</div>\`;
+    }
+    if (unUsedExcel.length > 0) {
+        reportHtml += \`<div><b style="color:#f87171;">Nama di Excel tidak ditemukan di halaman ini (\${unUsedExcel.length}):</b><br>\${unUsedExcel.join(', ')}</div>\`;
+    }
+    reportEl.innerHTML = reportHtml;
+})();`;
+
+            document.getElementById('erapor-generated-script').value = runnerCode;
+        }
+
+        function copyEraporGeneratedScript() {
+            const scriptBox = document.getElementById('erapor-generated-script');
+            if (!scriptBox.value) {
+                showToast('Unggah file Excel terlebih dahulu untuk membuat script.', 'warning');
+                return;
+            }
+
+            scriptBox.select();
+            scriptBox.setSelectionRange(0, 999999);
+
+            try {
+                document.execCommand('copy');
+                showToast('Script berhasil disalin! Tempel (Ctrl+V) di Console e-Rapor SD.', 'success');
+            } catch (err) {
+                showToast('Gagal menyalin otomatis. Silakan blok kode dan tekan Ctrl+C.', 'error');
+            }
+        }
+
+        function resetEraporApp() {
+            eraporData.fileName = '';
+            eraporData.students = [];
+            eraporData.detectedColumns = [];
+
+            document.getElementById('erapor-excel-input').value = '';
+            document.getElementById('erapor-file-badge').classList.add('hidden');
+            document.getElementById('erapor-preview-stats').classList.add('hidden');
+            document.getElementById('erapor-preview-subtitle').textContent = 'Belum ada file Excel yang dimuat.';
+            document.getElementById('erapor-generated-script').value = '';
+            document.getElementById('erapor-btn-copy-script').disabled = true;
+
+            const scriptBadge = document.getElementById('erapor-script-status-badge');
+            scriptBadge.textContent = 'Menunggu Excel';
+            scriptBadge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+
+            document.getElementById('erapor-preview-container').innerHTML = `
+                <div class="py-14 px-4 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-table-list text-2xl"></i>
+                    </div>
+                    <h4 class="text-sm font-semibold text-slate-700">Tabel Preview Masih Kosong</h4>
+                    <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">Unggah file Excel Anda pada bagian di atas untuk memeriksa kecocokan kolom sebelum menyalin script ke e-Rapor.</p>
+                </div>
+            `;
+
+            showToast('Data e-Rapor telah direset.', 'info');
+        }
+
+        // Inisialisasi
+        loadEkskulState();
+        refreshEkskulUI();
+
+        try {
+            const savedTab = localStorage.getItem(TAB_STORAGE_KEY);
+            if (savedTab === 'erapor') switchToolTab('erapor');
+        } catch (e) {}
+
         initQrisModal();
     </script>
 </body>
