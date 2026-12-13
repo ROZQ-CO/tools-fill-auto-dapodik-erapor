@@ -42,14 +42,14 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
 
-    <!-- Modal QRIS Saat Baru Dibuka / Pindah Tab -->
-    <div id="qris-welcome-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 transition-opacity duration-200">
-        <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden text-center p-6 space-y-4">
+    <!-- Modal QRIS (Hanya muncul sekali sebelum klik OKE, atau saat tombol QRIS diklik) -->
+    <div id="qris-welcome-modal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-slate-950/75 p-4 pointer-events-auto">
+        <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden text-center p-6 space-y-4 relative z-[10000]">
             <div class="mx-auto w-60 h-60 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden p-2">
                 <img id="qris-image" src="" alt="QRIS" class="w-full h-full object-contain hidden">
-                <div id="qris-placeholder" class="text-xs text-slate-400 px-3 flex flex-col items-center gap-2">
+                <div id="qris-placeholder" class="text-xs text-slate-500 px-3 flex flex-col items-center gap-2">
                     <i class="fa-solid fa-qrcode text-4xl text-slate-300"></i>
-                    <span>Memuat QRIS...</span>
+                    <span id="qris-status-label">Memuat QRIS...</span>
                 </div>
             </div>
 
@@ -57,14 +57,14 @@
                 Scan QRIS di atas apabila berkenan mendukung pengembangan alat ini, lalu klik OKE.
             </p>
 
-            <button type="button" id="btn-close-qris" onclick="closeQrisModal()" class="w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-sky-700 hover:bg-sky-800 active:scale-[0.99] transition-all cursor-pointer">
+            <button type="button" id="btn-close-qris" onclick="closeQrisModal()" class="w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-sky-700 hover:bg-sky-800 active:scale-[0.99] transition-all cursor-pointer relative z-10">
                 OKE
             </button>
         </div>
     </div>
 
     <!-- Modal Script Pembelajaran per Rombel (Tab 5 -> Output Excel Tools Pembelajaran Rombel) -->
-    <div id="modal-rombel-mapel-script" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div id="modal-rombel-mapel-script" class="fixed inset-0 z-[9990] hidden items-center justify-center bg-slate-950/60 p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full p-6 space-y-4">
             <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
                 <div>
@@ -105,7 +105,7 @@
     </div>
 
     <!-- Modal Konfirmasi Reset Pembagian Jam (Tab 5) -->
-    <div id="modal-reset-jam" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div id="modal-reset-jam" class="fixed inset-0 z-[9990] hidden items-center justify-center bg-slate-900/50 p-4">
         <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6">
             <div class="flex items-center gap-3 mb-3">
                 <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
@@ -128,10 +128,10 @@
     </div>
 
     <!-- Notifikasi Toast Melayang -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-40 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[9980] flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Header Utama -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
                 <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-700 via-indigo-800 to-rose-800 text-white flex items-center justify-center shadow-sm shrink-0">
@@ -147,7 +147,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="openQrisModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-colors cursor-pointer">
+                <button type="button" onclick="openQrisModal(true)" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-colors cursor-pointer">
                     <i class="fa-solid fa-qrcode"></i>
                     <span>QRIS</span>
                 </button>
@@ -157,7 +157,7 @@
         <!-- Switcher Mode / Tab -->
         <div class="border-t border-slate-100 bg-slate-50/80">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center gap-2">
-                <button type="button" id="tab-btn-ekskul" onclick="switchToolTab('ekskul')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-700 text-white shadow-xs transition-all cursor-pointer">
+                <button type="button" id="tab-btn-ekskul" onclick="switchToolTab('ekskul')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-700 text-white shadow-sm transition-all cursor-pointer">
                     <i class="fa-solid fa-people-group"></i>
                     <span>1. Ekskul Dapodik</span>
                 </button>
@@ -188,7 +188,7 @@
              PANEL 1: AUTO-FILL EKSKUL DAPODIK
         ========================================================== -->
         <div id="panel-ekskul" class="space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
                 <div>
                     <h2 class="text-sm sm:text-base font-bold text-slate-900">Auto-Fill Ekskul Dapodik (Dinamis dari Excel)</h2>
                     <p class="text-xs text-slate-500 mt-0.5">Ekstrakurikuler mengikuti sheet Excel yang diimpor • Tanpa data bawaan</p>
@@ -383,7 +383,7 @@
              PANEL 2: AUTO-FILL DATA PELENGKAP SISWA E-RAPOR SD
         ========================================================== -->
         <div id="panel-erapor" class="hidden space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
                 <div>
                     <div class="flex items-center gap-2">
                         <h2 class="text-sm sm:text-base font-bold text-slate-900">Auto-Fill Data Pelengkap Siswa — e-Rapor SD</h2>
@@ -434,7 +434,7 @@
                                 </div>
                                 <p class="text-sm sm:text-base font-semibold text-slate-800">Klik untuk memilih file Excel atau seret file ke sini</p>
                                 <p class="text-xs text-slate-500 mt-1">Mendukung format <strong>.xlsx</strong>, <strong>.xls</strong>, atau <strong>.csv</strong> (Header kolom otomatis dikenali)</p>
-                                <div class="mt-4 inline-flex items-center gap-2 text-xs text-indigo-600 font-medium bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-2xs">
+                                <div class="mt-4 inline-flex items-center gap-2 text-xs text-indigo-600 font-medium bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm">
                                     <i class="fa-solid fa-circle-info"></i>
                                     <span>Belum punya formatnya? Klik <strong>Download Template Excel</strong> di atas</span>
                                 </div>
@@ -556,7 +556,7 @@
              PANEL 3: PINDAH / ISI ROMBEL KELAS DAPODIK
         ========================================================== -->
         <div id="panel-rombel" class="hidden space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
                 <div>
                     <div class="flex items-center gap-2">
                         <h2 class="text-sm sm:text-base font-bold text-slate-900">Auto-Isi / Pindah Anggota Rombel Kelas Dapodik</h2>
@@ -693,7 +693,7 @@
              PANEL 4: AUTO-FILL PEMBELAJARAN ROMBEL DAPODIK
         ========================================================== -->
         <div id="panel-pembelajaran" class="hidden space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
                 <div>
                     <div class="flex items-center gap-2">
                         <h2 class="text-sm sm:text-base font-bold text-slate-900">Auto-Fill Pembelajaran Rombel Dapodik</h2>
@@ -1044,11 +1044,87 @@
     <script>
         const QRIS_IMAGE_SRC = "https://raw.githubusercontent.com/ROZQ-CO/tools-input-ekstra-dapodik/main/Q-RIS.jpeg";
         const QRIS_TEXT = "Scan QRIS di atas apabila berkenan mendukung pengembangan alat ini, lalu klik OKE.";
+        const QRIS_SESSION_KEY = 'rozq_qris_dismissed_session_v1';
 
         const TAB_STORAGE_KEY = 'rozq_autofill_active_tab_v3';
         const EKSKUL_STORAGE_KEY = 'dapodik_ekskul_excel_only_v1';
         const ROMBEL_STORAGE_KEY = 'dapodik_rombel_excel_v1';
         const JAM_STORAGE_KEY = 'pembagian_jam_sd_18_rombel_v4';
+
+        let qrisDismissed = false;
+        let qrisImageLoaded = false;
+
+        try {
+            qrisDismissed = sessionStorage.getItem(QRIS_SESSION_KEY) === '1';
+        } catch (e) {
+            qrisDismissed = false;
+        }
+
+        /* =========================================================
+           MODAL QRIS (TIDAK MACET, TOMBOL OKE SELALU AKTIF,
+           DAN TIDAK MUNCUL LAGI SAAT PINDAH TAB SETELAH OKE)
+        ========================================================== */
+        function preloadQrisImage() {
+            const imgEl = document.getElementById('qris-image');
+            const placeholderEl = document.getElementById('qris-placeholder');
+            const statusLabel = document.getElementById('qris-status-label');
+            const captionEl = document.getElementById('qris-caption-text');
+
+            if (captionEl) captionEl.textContent = QRIS_TEXT;
+            if (!imgEl) return;
+
+            if (!QRIS_IMAGE_SRC || QRIS_IMAGE_SRC.trim() === '') {
+                if (statusLabel) statusLabel.textContent = 'QRIS siap — silakan klik OKE';
+                return;
+            }
+
+            imgEl.onload = function () {
+                qrisImageLoaded = true;
+                imgEl.classList.remove('hidden');
+                if (placeholderEl) placeholderEl.classList.add('hidden');
+            };
+
+            imgEl.onerror = function () {
+                qrisImageLoaded = false;
+                imgEl.classList.add('hidden');
+                if (placeholderEl) placeholderEl.classList.remove('hidden');
+                if (statusLabel) statusLabel.textContent = 'Gambar QRIS gagal dimuat (klik OKE untuk lanjut)';
+            };
+
+            if (!imgEl.src) {
+                imgEl.src = QRIS_IMAGE_SRC.trim();
+            }
+        }
+
+        function openQrisModal(forceShow = false) {
+            if (!forceShow && qrisDismissed) return;
+
+            const modal = document.getElementById('qris-welcome-modal');
+            const imgEl = document.getElementById('qris-image');
+            const placeholderEl = document.getElementById('qris-placeholder');
+            if (!modal) return;
+
+            if (qrisImageLoaded && imgEl) {
+                imgEl.classList.remove('hidden');
+                if (placeholderEl) placeholderEl.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeQrisModal() {
+            qrisDismissed = true;
+            try {
+                sessionStorage.setItem(QRIS_SESSION_KEY, '1');
+            } catch (e) {}
+
+            const modal = document.getElementById('qris-welcome-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
 
         /* =========================================================
            SWITCHER TAB (1: EKSKUL | 2: E-RAPOR | 3: ROMBEL | 4: MAPEL | 5: JAM)
@@ -1063,11 +1139,11 @@
             document.getElementById('panel-jam').classList.toggle('hidden', validTab !== 'jam');
 
             const activeClasses = {
-                ekskul: 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-700 text-white shadow-xs transition-all cursor-pointer',
-                erapor: 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-700 text-white shadow-xs transition-all cursor-pointer',
-                rombel: 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violet-700 text-white shadow-xs transition-all cursor-pointer',
-                pembelajaran: 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-700 text-white shadow-xs transition-all cursor-pointer',
-                jam: 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 text-white shadow-xs transition-all cursor-pointer'
+                ekskul: 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-700 text-white shadow-sm transition-all cursor-pointer',
+                erapor: 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-700 text-white shadow-sm transition-all cursor-pointer',
+                rombel: 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violet-700 text-white shadow-sm transition-all cursor-pointer',
+                pembelajaran: 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-700 text-white shadow-sm transition-all cursor-pointer',
+                jam: 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 text-white shadow-sm transition-all cursor-pointer'
             };
             const inactiveClass = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer';
 
@@ -1085,50 +1161,13 @@
                 renderJamAll();
             }
 
-            // Tampilkan modal QRIS setiap kali pindah tab
-            openQrisModal();
+            // Hanya muncul jika belum ditutup/diklik OKE pada sesi ini
+            openQrisModal(false);
         }
 
         /* =========================================================
-           MODAL QRIS & UTILITAS UMUM
+           UTILITAS UMUM
         ========================================================== */
-        function initQrisModal() {
-            const imgEl = document.getElementById('qris-image');
-            const placeholderEl = document.getElementById('qris-placeholder');
-            const captionEl = document.getElementById('qris-caption-text');
-
-            captionEl.textContent = QRIS_TEXT;
-
-            if (QRIS_IMAGE_SRC && QRIS_IMAGE_SRC.trim() !== '') {
-                imgEl.onload = () => {
-                    imgEl.classList.remove('hidden');
-                    placeholderEl.classList.add('hidden');
-                };
-                imgEl.onerror = () => {
-                    imgEl.classList.add('hidden');
-                    placeholderEl.classList.remove('hidden');
-                };
-                imgEl.src = QRIS_IMAGE_SRC.trim();
-            } else {
-                imgEl.classList.add('hidden');
-                placeholderEl.classList.remove('hidden');
-            }
-
-            openQrisModal();
-        }
-
-        function openQrisModal() {
-            const modal = document.getElementById('qris-welcome-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeQrisModal() {
-            const modal = document.getElementById('qris-welcome-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
         function showToast(msg, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
@@ -1375,7 +1414,7 @@
                 const count = (ekskulState[k] || []).length;
                 const isActive = k === activeEkskulKey;
                 const cls = isActive
-                    ? 'bg-sky-700 text-white border-sky-700 shadow-xs'
+                    ? 'bg-sky-700 text-white border-sky-700 shadow-sm'
                     : count === 0
                         ? 'bg-amber-50/70 text-amber-900 border-amber-200 hover:bg-amber-100/70'
                         : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
@@ -2312,7 +2351,7 @@
                 const count = (rombelState[k] || []).length;
                 const isActive = k === activeRombelKey;
                 const cls = isActive
-                    ? 'bg-violet-700 text-white border-violet-700 shadow-xs'
+                    ? 'bg-violet-700 text-white border-violet-700 shadow-sm'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
                 const badgeCls = isActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700';
 
@@ -2813,7 +2852,6 @@
 
         /* =========================================================
            LOGIKA 5: PEMBAGIAN JAM MENGAJAR SD (18 ROMBEL)
-           Output disesuaikan dengan Excel Tools Pembelajaran Rombel
         ========================================================== */
         const JAM_ROMBELS = [
             '1A', '1B', '1C',
@@ -2982,7 +3020,7 @@
             if (s.includes('seni') || s.includes('sbdp') || s.includes('rupa') || s.includes('prakarya')) return 'Seni Rupa';
             if (s === 'pjok' || s === 'penjas' || s.includes('olahraga') || s.includes('penjaskes')) return 'PJOK';
             if (s.includes('inggris') || s === 'bing' || s === 'b ing' || s === 'english') return 'B. Inggris';
-            if (s.includes('jawa') || s === 'bjawa' || s === 'b jawa' || s.includes('mulok') || s === 'daerah')) return 'B. Jawa';
+            if (s.includes('jawa') || s === 'bjawa' || s === 'b jawa' || s.includes('mulok') || s.includes('daerah')) return 'B. Jawa';
             return '';
         }
 
@@ -3083,6 +3121,7 @@
             const map = new Map();
             JAM_ROMBELS.forEach((rombel) => {
                 const d = jamState.schedule[rombel];
+                if (!d) return;
                 const wali = String(d.waliKelas || '').trim();
                 d.items.forEach((it) => {
                     const nama = String(it.guru || '').trim();
@@ -3658,6 +3697,8 @@
         }
 
         // Inisialisasi
+        preloadQrisImage();
+
         loadEkskulState();
         refreshEkskulUI();
 
@@ -3675,7 +3716,7 @@
             if (savedTab) switchToolTab(savedTab);
         } catch (e) {}
 
-        initQrisModal();
+        openQrisModal(false);
     </script>
 </body>
 </html>
