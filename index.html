@@ -29,7 +29,7 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
 
-    <!-- Modal QRIS Saat Baru Dibuka / Reload -->
+    <!-- Modal QRIS Saat Baru Dibuka / Pindah Tab -->
     <div id="qris-welcome-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 transition-opacity duration-200">
         <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden text-center p-6 space-y-4">
             <div class="mx-auto w-60 h-60 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden p-2">
@@ -65,7 +65,7 @@
                         <h1 class="text-base sm:text-xl font-extrabold text-slate-900 leading-tight">Auto-Fill Dapodik &amp; e-Rapor SD</h1>
                         <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-indigo-100 text-indigo-800">All-in-One Excel</span>
                     </div>
-                    <p class="text-xs text-slate-500 mt-0.5">Ekstrakurikuler Dapodik &amp; Data Pelengkap Siswa e-Rapor SD dalam satu aplikasi</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Ekskul, Rombel Kelas, Pembelajaran Dapodik &amp; Data Pelengkap e-Rapor SD</p>
                 </div>
             </div>
 
@@ -87,6 +87,14 @@
                 <button type="button" id="tab-btn-erapor" onclick="switchToolTab('erapor')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer">
                     <i class="fa-solid fa-id-card"></i>
                     <span>2. Data Pelengkap e-Rapor SD</span>
+                </button>
+                <button type="button" id="tab-btn-rombel" onclick="switchToolTab('rombel')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span>3. Pindah / Isi Rombel Kelas</span>
+                </button>
+                <button type="button" id="tab-btn-pembelajaran" onclick="switchToolTab('pembelajaran')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer">
+                    <i class="fa-solid fa-book-open-reader"></i>
+                    <span>4. Pembelajaran Rombel</span>
                 </button>
             </div>
         </div>
@@ -125,7 +133,6 @@
                 </div>
             </div>
 
-            <!-- Ringkasan Statistik 4 Kartu -->
             <section aria-label="Statistik Ekskul">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
@@ -174,7 +181,6 @@
                 </div>
             </section>
 
-            <!-- Pemilih Cepat Ekskul Hasil Impor Excel -->
             <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
                     <div>
@@ -197,7 +203,6 @@
                 </div>
             </section>
 
-            <!-- Grid Utama 2 Kolom Ekskul -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
                     <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
@@ -317,7 +322,6 @@
                 </div>
             </div>
 
-            <!-- Banner Panduan Singkat -->
             <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div class="flex items-start gap-3.5">
                     <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
@@ -330,7 +334,6 @@
                 </div>
             </div>
 
-            <!-- Grid Langkah 1 & Langkah 2 -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-7 space-y-6">
                     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
@@ -440,7 +443,6 @@
                 </div>
             </div>
 
-            <!-- Bagian 3: Tabel Preview Data Excel -->
             <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -469,6 +471,232 @@
             </section>
         </div>
 
+        <!-- =========================================================
+             PANEL 3: PINDAH / ISI ROMBEL KELAS DAPODIK
+        ========================================================== -->
+        <div id="panel-rombel" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-sm sm:text-base font-bold text-slate-900">Auto-Isi / Pindah Anggota Rombel Kelas Dapodik</h2>
+                        <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-violet-100 text-violet-800">Rombel Kelas</span>
+                    </div>
+                    <p id="rombel-source-subtitle" class="text-xs text-slate-500 mt-0.5">Targetkan daftar siswa per sheet/rombel untuk jendela Edit Anggota Rombel di Dapodik</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="downloadRombelTemplate()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-colors cursor-pointer">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Template Excel Rombel</span>
+                    </button>
+                    <label class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-colors cursor-pointer">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Impor Excel Rombel</span>
+                        <input type="file" id="rombel-excel-upload" accept=".xlsx,.xls,.csv" multiple="false" class="hidden" onchange="handleRombelExcelImport(event)">
+                    </label>
+                    <button type="button" onclick="addCustomRombel()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-xl transition-colors cursor-pointer">
+                        <i class="fa-solid fa-folder-plus"></i>
+                        <span>Tambah Rombel</span>
+                    </button>
+                    <button type="button" onclick="clearAllRombelData()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-colors cursor-pointer">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>Kosongkan</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-violet-50 border border-violet-200 rounded-2xl p-4 text-xs sm:text-sm text-violet-950">
+                <p class="font-bold flex items-center gap-2"><i class="fa-solid fa-circle-info text-violet-700"></i>Catatan Rombel Kelas Reguler Dapodik:</p>
+                <p class="text-violet-900 mt-1 leading-relaxed">Buka dulu jendela <strong>Edit Anggota Rombel</strong> pada rombel kelas tujuan di Dapodik (sehingga komponen <code class="bg-violet-100 px-1 py-0.5 rounded">anggotarombelgrid</code> &amp; <code class="bg-violet-100 px-1 py-0.5 rounded">gridpesertadidiklist</code> aktif). Pastikan siswa yang ingin dimasukkan belum terkunci di rombel kelas reguler lain pada semester yang sama sebelum menjalankan <code class="bg-violet-100 px-1 py-0.5 rounded">sync()</code>.</p>
+            </div>
+
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-800">Daftar Rombel Tujuan</h3>
+                        <p class="text-xs text-slate-500">Nama sheet Excel otomatis menjadi nama rombel (contoh: <code class="bg-slate-100 px-1 rounded">1A</code> atau <code class="bg-slate-100 px-1 rounded">KELAS 1A</code>).</p>
+                    </div>
+                    <select id="select-rombel-dropdown" onchange="selectRombel(this.value)" class="w-full sm:w-64 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-600">
+                        <option value="">-- Belum ada rombel --</option>
+                    </select>
+                </div>
+                <div id="rombel-chips-container" class="flex flex-wrap gap-2">
+                    <p class="text-xs text-slate-400 italic">Belum ada data rombel. Klik <strong>Tambah Rombel</strong> atau <strong>Impor Excel Rombel</strong>.</p>
+                </div>
+            </section>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
+                        <div>
+                            <h3 id="rombel-editor-title" class="text-base font-bold text-slate-900">Siswa Rombel — (Kosong)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Satu nama siswa per baris. Perubahan langsung tersimpan.</p>
+                        </div>
+                        <span id="rombel-count-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-violet-100 text-violet-800">0 Siswa</span>
+                    </div>
+
+                    <div class="p-5 flex-grow flex flex-col space-y-4">
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <label for="rombel-quick-textarea" class="text-xs font-bold text-slate-700">Tambah / Paste Nama ke <span id="rombel-target-label" class="text-violet-700">-</span></label>
+                                <button type="button" onclick="appendRombelQuickNames()" class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors cursor-pointer">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Tambahkan</span>
+                                </button>
+                            </div>
+                            <textarea id="rombel-quick-textarea" rows="3" placeholder="Tempel (Ctrl+V) nama siswa di sini (1 nama per baris)..." class="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                        </div>
+
+                        <div class="flex-grow flex flex-col">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="rombel-names-editor" class="text-xs font-bold text-slate-700">Daftar Nama Siswa Rombel Aktif</label>
+                                <div class="flex items-center gap-3 text-xs">
+                                    <button type="button" onclick="deduplicateRombelList()" class="text-indigo-600 hover:text-indigo-800 font-medium cursor-pointer">Hapus Ganda</button>
+                                    <button type="button" onclick="removeActiveRombel()" class="text-rose-600 hover:text-rose-800 font-medium cursor-pointer">Hapus Rombel Ini</button>
+                                </div>
+                            </div>
+                            <textarea id="rombel-names-editor" rows="11" oninput="handleRombelDirectChange()" placeholder="Impor file Excel rombel atau klik Tambah Rombel..." class="w-full flex-grow min-h-[220px] rounded-xl border border-slate-300 bg-white p-3.5 text-xs sm:text-sm font-mono leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-600"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-terminal text-violet-700"></i>
+                            Script Console Rombel Kelas
+                        </h3>
+                        <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-violet-100 text-violet-800">Console F12</span>
+                    </div>
+
+                    <div class="p-5 flex-grow flex flex-col justify-between space-y-4">
+                        <div class="space-y-3.5">
+                            <div>
+                                <label for="rombel-opt-mode" class="block text-xs font-bold text-slate-700 mb-1">Mode Penentuan Rombel di Dapodik</label>
+                                <select id="rombel-opt-mode" onchange="updateGeneratedRombelScript()" class="w-full text-xs sm:text-sm rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-600">
+                                    <option value="auto" selected>Otomatis deteksi dari judul jendela Edit Anggota Rombel</option>
+                                    <option value="forced">Paksa gunakan rombel yang dipilih di web ini</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <label for="rombel-opt-match" class="block text-xs font-semibold text-slate-700 mb-1">Toleransi Nama</label>
+                                    <select id="rombel-opt-match" onchange="updateGeneratedRombelScript()" class="w-full text-xs rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                                        <option value="fuzzy" selected>Persis + Beda 1–2 Huruf</option>
+                                        <option value="exact">Hanya Persis Sama</option>
+                                    </select>
+                                </div>
+
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <label for="rombel-opt-jeda" class="block text-xs font-semibold text-slate-700 mb-1">Jeda Proses (ms)</label>
+                                    <input type="number" id="rombel-opt-jeda" value="150" min="50" max="2000" step="50" onchange="updateGeneratedRombelScript()" class="w-full text-xs font-mono font-semibold rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="rombel-script-output" class="block text-xs font-bold text-slate-700 mb-1">Kode Siap Tempel (Console)</label>
+                                <textarea id="rombel-script-output" readonly rows="8" class="w-full rounded-xl bg-slate-900 text-emerald-400 p-3 text-xs font-mono leading-relaxed border border-slate-700 focus:outline-none resize-none"></textarea>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="copyRombelScript()" class="w-full py-3 px-4 rounded-xl font-bold text-sm text-white bg-violet-700 hover:bg-violet-800 active:scale-[0.99] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-regular fa-copy text-base"></i>
+                            <span id="rombel-copy-btn-label">Salin Script Rombel</span>
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             PANEL 4: AUTO-FILL PEMBELAJARAN ROMBEL DAPODIK
+        ========================================================== -->
+        <div id="panel-pembelajaran" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-sm sm:text-base font-bold text-slate-900">Auto-Fill Pembelajaran Rombel Dapodik</h2>
+                        <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-teal-100 text-teal-800">pembelajarangrid</span>
+                    </div>
+                    <p id="mapel-source-subtitle" class="text-xs text-slate-500 mt-0.5">Isi/perbarui PTK, SK Mengajar, Tgl SK, dan Jam pada jendela Edit Pembelajaran Rombel</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="downloadMapelTemplate()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-colors cursor-pointer">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Template Excel Mapel</span>
+                    </button>
+                    <label class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-colors cursor-pointer">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Impor Excel Mapel</span>
+                        <input type="file" id="mapel-excel-upload" accept=".xlsx,.xls,.csv" multiple="false" class="hidden" onchange="handleMapelExcelImport(event)">
+                    </label>
+                    <button type="button" onclick="resetMapelApp()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-colors cursor-pointer">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>Kosongkan</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
+                        <h3 class="text-base font-bold text-slate-900">Pengaturan Pencocokan &amp; Pengisian Mapel</h3>
+                        <span id="mapel-count-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-800">0 Baris Mapel</span>
+                    </div>
+
+                    <div class="p-5 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                                <label for="mapel-opt-empty" class="block text-xs font-bold text-slate-700 mb-1">Jika Kolom di Excel Kosong</label>
+                                <select id="mapel-opt-empty" onchange="regenerateMapelScript()" class="w-full text-xs sm:text-sm rounded-lg border-slate-300 bg-white py-1.5 px-2.5 text-slate-800 focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                                    <option value="skip" selected>Lewati (Pertahankan isi di Dapodik)</option>
+                                    <option value="overwrite">Timpa (Kosongkan/reset sesuai Excel)</option>
+                                </select>
+                            </div>
+
+                            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                                <label for="mapel-opt-jeda" class="block text-xs font-bold text-slate-700 mb-1">Jeda Antar Baris (ms)</label>
+                                <input type="number" id="mapel-opt-jeda" value="120" min="20" max="2000" step="20" onchange="regenerateMapelScript()" class="w-full text-xs font-mono font-semibold rounded-lg border-slate-300 bg-white py-1.5 px-2.5 text-slate-800 focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="bg-teal-50/80 border border-teal-200 rounded-xl p-3.5 text-xs text-teal-950 space-y-1">
+                            <p class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle-info text-teal-700"></i>Cara Pakai di Jendela Edit Pembelajaran:</p>
+                            <p class="text-teal-900 leading-relaxed">1. Buka jendela <strong>Edit Pembelajaran Rombel</strong> di Dapodik (<code class="bg-teal-100 px-1 rounded">pembelajarangrid</code>). 2. Impor file Excel mapel di atas lalu klik <strong>Salin Script Pembelajaran</strong>. 3. Tempel (<strong>Ctrl+V</strong>) di <strong>Console (`F12`)</strong> &rarr; tekan <strong>Enter</strong>.</p>
+                        </div>
+
+                        <div id="mapel-preview-container" class="overflow-x-auto max-h-[320px] border border-slate-200 rounded-xl">
+                            <div class="py-10 px-4 text-center text-xs text-slate-400">
+                                Belum ada file Excel pembelajaran diimpor. Klik <strong>Template Excel Mapel</strong> untuk mengunduh format.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-terminal text-teal-700"></i>
+                            Script Console Pembelajaran
+                        </h3>
+                        <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-teal-100 text-teal-800">Console F12</span>
+                    </div>
+
+                    <div class="p-5 flex-grow flex flex-col justify-between space-y-4">
+                        <div>
+                            <label for="mapel-script-output" class="block text-xs font-bold text-slate-700 mb-1">Kode Siap Tempel (Console)</label>
+                            <textarea id="mapel-script-output" readonly rows="13" placeholder="Impor file Excel pembelajaran terlebih dahulu untuk membuat script..." class="w-full rounded-xl bg-slate-900 text-emerald-400 p-3 text-xs font-mono leading-relaxed border border-slate-700 focus:outline-none resize-none"></textarea>
+                        </div>
+
+                        <button type="button" id="mapel-btn-copy" onclick="copyMapelScript()" disabled class="w-full py-3 px-4 rounded-xl font-bold text-sm text-white bg-teal-700 hover:bg-teal-800 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-regular fa-copy text-base"></i>
+                            <span>Salin Script Pembelajaran</span>
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </div>
+
     </main>
 
     <!-- Footer -->
@@ -490,31 +718,40 @@
         const QRIS_IMAGE_SRC = "https://raw.githubusercontent.com/ROZQ-CO/tools-input-ekstra-dapodik/main/Q-RIS.jpeg";
         const QRIS_TEXT = "Scan QRIS di atas apabila berkenan mendukung pengembangan alat ini, lalu klik OKE.";
 
-        const TAB_STORAGE_KEY = 'rozq_autofill_active_tab_v1';
+        const TAB_STORAGE_KEY = 'rozq_autofill_active_tab_v3';
         const EKSKUL_STORAGE_KEY = 'dapodik_ekskul_excel_only_v1';
+        const ROMBEL_STORAGE_KEY = 'dapodik_rombel_excel_v1';
 
         /* =========================================================
-           SWITCHER TAB (EKSKUL DAPODIK / PELENGKAP E-RAPOR SD)
+           SWITCHER TAB (1: EKSKUL | 2: E-RAPOR | 3: ROMBEL | 4: MAPEL)
         ========================================================== */
         function switchToolTab(tabName) {
-            const isErapor = tabName === 'erapor';
-            document.getElementById('panel-ekskul').classList.toggle('hidden', isErapor);
-            document.getElementById('panel-erapor').classList.toggle('hidden', !isErapor);
+            const validTab = ['ekskul', 'erapor', 'rombel', 'pembelajaran'].includes(tabName) ? tabName : 'ekskul';
 
-            const btnEkskul = document.getElementById('tab-btn-ekskul');
-            const btnErapor = document.getElementById('tab-btn-erapor');
+            document.getElementById('panel-ekskul').classList.toggle('hidden', validTab !== 'ekskul');
+            document.getElementById('panel-erapor').classList.toggle('hidden', validTab !== 'erapor');
+            document.getElementById('panel-rombel').classList.toggle('hidden', validTab !== 'rombel');
+            document.getElementById('panel-pembelajaran').classList.toggle('hidden', validTab !== 'pembelajaran');
 
-            if (!isErapor) {
-                btnEkskul.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-700 text-white shadow-xs transition-all cursor-pointer';
-                btnErapor.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer';
-            } else {
-                btnErapor.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-700 text-white shadow-xs transition-all cursor-pointer';
-                btnEkskul.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer';
-            }
+            const activeClasses = {
+                ekskul: 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-700 text-white shadow-xs transition-all cursor-pointer',
+                erapor: 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-700 text-white shadow-xs transition-all cursor-pointer',
+                rombel: 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violet-700 text-white shadow-xs transition-all cursor-pointer',
+                pembelajaran: 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-700 text-white shadow-xs transition-all cursor-pointer'
+            };
+            const inactiveClass = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer';
+
+            document.getElementById('tab-btn-ekskul').className = validTab === 'ekskul' ? activeClasses.ekskul : inactiveClass;
+            document.getElementById('tab-btn-erapor').className = validTab === 'erapor' ? activeClasses.erapor : inactiveClass;
+            document.getElementById('tab-btn-rombel').className = validTab === 'rombel' ? activeClasses.rombel : inactiveClass;
+            document.getElementById('tab-btn-pembelajaran').className = validTab === 'pembelajaran' ? activeClasses.pembelajaran : inactiveClass;
 
             try {
-                localStorage.setItem(TAB_STORAGE_KEY, isErapor ? 'erapor' : 'ekskul');
+                localStorage.setItem(TAB_STORAGE_KEY, validTab);
             } catch (e) {}
+
+            // Tampilkan modal QRIS setiap kali pindah tab
+            openQrisModal();
         }
 
         /* =========================================================
@@ -580,53 +817,11 @@
                 .replace(/'/g, '&#039;');
         }
 
-        /* =========================================================
-           LOGIKA 1: AUTO-FILL EKSKUL DAPODIK
-        ========================================================== */
-        let ekskulState = {};
-        let activeEkskulKey = '';
-        let sourceFileName = '';
-
-        function loadEkskulState() {
-            try {
-                const raw = localStorage.getItem(EKSKUL_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    ekskulState = parsed.data && typeof parsed.data === 'object' ? parsed.data : {};
-                    sourceFileName = parsed.fileName || '';
-                    const keys = Object.keys(ekskulState);
-                    activeEkskulKey = parsed.activeKey && ekskulState[parsed.activeKey]
-                        ? parsed.activeKey
-                        : (keys[0] || '');
-                    return;
-                }
-            } catch (e) {
-                console.warn('Gagal memuat state ekskul:', e);
-            }
-            ekskulState = {};
-            activeEkskulKey = '';
-            sourceFileName = '';
-        }
-
-        function saveEkskulState() {
-            try {
-                localStorage.setItem(EKSKUL_STORAGE_KEY, JSON.stringify({
-                    data: ekskulState,
-                    activeKey: activeEkskulKey,
-                    fileName: sourceFileName
-                }));
-            } catch (e) {
-                console.warn('Gagal menyimpan state ekskul:', e);
-            }
-        }
-
         function cleanInputLine(line) {
             let s = String(line || '').trim();
             if (!s) return '';
             const bracketMatch = s.match(/^\[[^\]]+\]\s*(.+)$/);
-            if (bracketMatch) {
-                s = bracketMatch[1];
-            }
+            if (bracketMatch) s = bracketMatch[1];
             s = s.split('—')[0].split(' - ')[0].trim();
             return s;
         }
@@ -636,16 +831,6 @@
                 .split(/\r?\n/)
                 .map(cleanInputLine)
                 .filter(Boolean);
-        }
-
-        function downloadEkskulTemplate() {
-            const wb = XLSX.utils.book_new();
-            const headers = [['NO', 'NAMA', 'KELAS']];
-            const ws = XLSX.utils.aoa_to_sheet(headers);
-            ws['!cols'] = [{ wch: 8 }, { wch: 36 }, { wch: 14 }];
-            XLSX.utils.book_append_sheet(wb, ws, 'NAMA_EKSKUL_1');
-            XLSX.writeFile(wb, 'Template_Ekskul_Dapodik.xlsx');
-            showToast('Template_Ekskul_Dapodik.xlsx berhasil diunduh', 'success');
         }
 
         function isLikelyHeaderOrNonName(val) {
@@ -696,6 +881,52 @@
             return names;
         }
 
+        /* =========================================================
+           LOGIKA 1: AUTO-FILL EKSKUL DAPODIK
+        ========================================================== */
+        let ekskulState = {};
+        let activeEkskulKey = '';
+        let sourceFileName = '';
+
+        function loadEkskulState() {
+            try {
+                const raw = localStorage.getItem(EKSKUL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    ekskulState = parsed.data && typeof parsed.data === 'object' ? parsed.data : {};
+                    sourceFileName = parsed.fileName || '';
+                    const keys = Object.keys(ekskulState);
+                    activeEkskulKey = parsed.activeKey && ekskulState[parsed.activeKey]
+                        ? parsed.activeKey
+                        : (keys[0] || '');
+                    return;
+                }
+            } catch (e) {}
+            ekskulState = {};
+            activeEkskulKey = '';
+            sourceFileName = '';
+        }
+
+        function saveEkskulState() {
+            try {
+                localStorage.setItem(EKSKUL_STORAGE_KEY, JSON.stringify({
+                    data: ekskulState,
+                    activeKey: activeEkskulKey,
+                    fileName: sourceFileName
+                }));
+            } catch (e) {}
+        }
+
+        function downloadEkskulTemplate() {
+            const wb = XLSX.utils.book_new();
+            const headers = [['NO', 'NAMA', 'KELAS']];
+            const ws = XLSX.utils.aoa_to_sheet(headers);
+            ws['!cols'] = [{ wch: 8 }, { wch: 36 }, { wch: 14 }];
+            XLSX.utils.book_append_sheet(wb, ws, 'NAMA_EKSKUL_1');
+            XLSX.writeFile(wb, 'Template_Ekskul_Dapodik.xlsx');
+            showToast('Template_Ekskul_Dapodik.xlsx berhasil diunduh', 'success');
+        }
+
         function handleExcelImport(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -736,9 +967,7 @@
             const key = namaEkskul.trim().toUpperCase();
             if (!key) return;
 
-            if (!ekskulState[key]) {
-                ekskulState[key] = [];
-            }
+            if (!ekskulState[key]) ekskulState[key] = [];
             activeEkskulKey = key;
             if (!sourceFileName) sourceFileName = 'Input Manual';
             saveEkskulState();
@@ -832,9 +1061,7 @@
 
         function selectEkskulByIndex(idx) {
             const keys = Object.keys(ekskulState);
-            if (keys[idx]) {
-                selectEkskul(keys[idx]);
-            }
+            if (keys[idx]) selectEkskul(keys[idx]);
         }
 
         function selectEkskul(key) {
@@ -870,7 +1097,7 @@
             const script = `(async function autoFillEkskulDapodikExcel() {
     const EKSKUL_DATA = ${serializedData};
     const OPT = {
-        mode: ${JSON.stringify(targetMode)}, // 'auto' | 'forced'
+        mode: ${JSON.stringify(targetMode)},
         forcedKey: ${JSON.stringify(activeEkskulKey)},
         fuzzyMatch: ${fuzzyMatch},
         jedaMs: ${jedaMs}
@@ -922,10 +1149,8 @@
         return;
     }
 
-    const anggotaGrid = Ext.getCmp(anggotaGridEl.id);
-    const pdGrid = Ext.getCmp(pdGridEl.id);
-    const anggotaStore = anggotaGrid.getStore();
-    const pdStore = pdGrid.getStore();
+    const anggotaStore = Ext.getCmp(anggotaGridEl.id).getStore();
+    const pdStore = Ext.getCmp(pdGridEl.id).getStore();
 
     const oldHud = document.getElementById('dapodik-ekskul-hud');
     if (oldHud) oldHud.remove();
@@ -1048,8 +1273,7 @@
 
         function handleDirectEditorChange() {
             if (!activeEkskulKey) return;
-            const editorEl = document.getElementById('ekskul-names-editor');
-            ekskulState[activeEkskulKey] = parseLinesToNames(editorEl.value);
+            ekskulState[activeEkskulKey] = parseLinesToNames(document.getElementById('ekskul-names-editor').value);
             saveEkskulState();
             renderEkskulStats();
             renderEkskulSelectorControls();
@@ -1077,8 +1301,7 @@
         }
 
         function copyDapodikScript() {
-            const scriptEl = document.getElementById('script-output');
-            navigator.clipboard.writeText(scriptEl.value).then(() => {
+            navigator.clipboard.writeText(document.getElementById('script-output').value).then(() => {
                 showToast('Script berhasil disalin ke clipboard!', 'success');
             });
         }
@@ -1100,56 +1323,16 @@
         };
 
         const ERAPOR_FIELD_DEFINITIONS = [
-            {
-                key: 'nm_siswa',
-                label: 'Nama Siswa',
-                aliases: ['nama', 'nama siswa', 'nm siswa', 'nm_siswa', 'nama lengkap', 'peserta didik', 'nama peserta didik']
-            },
-            {
-                key: 'alamat_siswa',
-                label: 'Alamat Siswa',
-                aliases: ['alamat', 'alamat siswa', 'alamat_siswa', 'alamat tinggal', 'domisili']
-            },
-            {
-                key: 'status_dalam_kel',
-                label: 'Status Keluarga',
-                aliases: ['status dalam keluarga', 'status keluarga', 'status_dalam_kel', 'status', 'status anak']
-            },
-            {
-                key: 'anak_ke',
-                label: 'Anak ke',
-                aliases: ['anak ke', 'anak_ke', 'anak ke-', 'urutan anak']
-            },
-            {
-                key: 'sekolah_asal',
-                label: 'Asal Sekolah',
-                aliases: ['asal sekolah', 'sekolah asal', 'sekolah_asal', 'tk asal', 'tk', 'paud', 'asal tk']
-            },
-            {
-                key: 'diterima_kelas',
-                label: 'Diterima di Kelas',
-                aliases: ['diterima di kelas', 'diterima kelas', 'diterima_kelas', 'kelas diterima', 'awal kelas']
-            },
-            {
-                key: 'alamat_ortu',
-                label: 'Alamat Ortu',
-                aliases: ['alamat ortu', 'alamat_ortu', 'alamat orang tua', 'alamat orangtua']
-            },
-            {
-                key: 'telepon_ortu',
-                label: 'Telepon Ortu',
-                aliases: ['telepon ortu', 'telepon_ortu', 'telp ortu', 'no hp ortu', 'hp ortu', 'no telp ortu', 'telepon orang tua', 'wa ortu']
-            },
-            {
-                key: 'alamat_wali',
-                label: 'Alamat Wali',
-                aliases: ['alamat wali', 'alamat_wali']
-            },
-            {
-                key: 'telepon_wali',
-                label: 'Telepon Wali',
-                aliases: ['telepon wali', 'telepon_wali', 'telp wali', 'no hp wali', 'hp wali', 'no telp wali', 'wa wali']
-            }
+            { key: 'nm_siswa', label: 'Nama Siswa', aliases: ['nama', 'nama siswa', 'nm siswa', 'nm_siswa', 'nama lengkap', 'peserta didik', 'nama peserta didik'] },
+            { key: 'alamat_siswa', label: 'Alamat Siswa', aliases: ['alamat', 'alamat siswa', 'alamat_siswa', 'alamat tinggal', 'domisili'] },
+            { key: 'status_dalam_kel', label: 'Status Keluarga', aliases: ['status dalam keluarga', 'status keluarga', 'status_dalam_kel', 'status', 'status anak'] },
+            { key: 'anak_ke', label: 'Anak ke', aliases: ['anak ke', 'anak_ke', 'anak ke-', 'urutan anak'] },
+            { key: 'sekolah_asal', label: 'Asal Sekolah', aliases: ['asal sekolah', 'sekolah asal', 'sekolah_asal', 'tk asal', 'tk', 'paud', 'asal tk'] },
+            { key: 'diterima_kelas', label: 'Diterima di Kelas', aliases: ['diterima di kelas', 'diterima kelas', 'diterima_kelas', 'kelas diterima', 'awal kelas'] },
+            { key: 'alamat_ortu', label: 'Alamat Ortu', aliases: ['alamat ortu', 'alamat_ortu', 'alamat orang tua', 'alamat orangtua'] },
+            { key: 'telepon_ortu', label: 'Telepon Ortu', aliases: ['telepon ortu', 'telepon_ortu', 'telp ortu', 'no hp ortu', 'hp ortu', 'no telp ortu', 'telepon orang tua', 'wa ortu'] },
+            { key: 'alamat_wali', label: 'Alamat Wali', aliases: ['alamat wali', 'alamat_wali'] },
+            { key: 'telepon_wali', label: 'Telepon Wali', aliases: ['telepon wali', 'telepon_wali', 'telp wali', 'no hp wali', 'hp wali', 'no telp wali', 'wa wali'] }
         ];
 
         const eraporDropzone = document.getElementById('erapor-dropzone');
@@ -1169,50 +1352,18 @@
         });
         eraporDropzone.addEventListener('drop', (e) => {
             const files = e.dataTransfer.files;
-            if (files && files.length > 0) {
-                processEraporExcelFile(files[0]);
-            }
+            if (files && files.length > 0) processEraporExcelFile(files[0]);
         });
 
         function downloadEraporTemplate() {
             const headers = [
-                'Nama Siswa',
-                'Alamat Siswa',
-                'Status dalam Keluarga',
-                'Anak ke',
-                'Asal Sekolah',
-                'Diterima di Kelas',
-                'Alamat Ortu',
-                'Telepon Ortu',
-                'Alamat Wali',
-                'Telepon Wali'
+                'Nama Siswa', 'Alamat Siswa', 'Status dalam Keluarga', 'Anak ke',
+                'Asal Sekolah', 'Diterima di Kelas', 'Alamat Ortu', 'Telepon Ortu',
+                'Alamat Wali', 'Telepon Wali'
             ];
-
             const sampleRows = [
-                [
-                    'ALVIN FAREZA RAMADHAN',
-                    'Jl. Raya Ngawi - Caruban No. 12, Kasreman',
-                    'Anak Kandung',
-                    '1',
-                    'TK INSAN MANDIRI',
-                    'I',
-                    'Jl. Raya Ngawi - Caruban No. 12, Kasreman',
-                    '081234567890',
-                    '',
-                    ''
-                ],
-                [
-                    'CITRA AZIZAH MARYANI',
-                    'Dusun Krajan RT 02 RW 01, Geneng',
-                    'Anak Kandung',
-                    '2',
-                    'TK DHARMAWANITA GENENG 2',
-                    'I',
-                    'Dusun Krajan RT 02 RW 01, Geneng',
-                    '085678901234',
-                    '',
-                    ''
-                ]
+                ['ALVIN FAREZA RAMADHAN', 'Jl. Raya Ngawi - Caruban No. 12, Kasreman', 'Anak Kandung', '1', 'TK INSAN MANDIRI', 'I', 'Jl. Raya Ngawi - Caruban No. 12, Kasreman', '081234567890', '', ''],
+                ['CITRA AZIZAH MARYANI', 'Dusun Krajan RT 02 RW 01, Geneng', 'Anak Kandung', '2', 'TK DHARMAWANITA GENENG 2', 'I', 'Dusun Krajan RT 02 RW 01, Geneng', '085678901234', '', '']
             ];
 
             const ws = XLSX.utils.aoa_to_sheet([headers, ...sampleRows]);
@@ -1224,15 +1375,12 @@
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Data Pelengkap Siswa');
             XLSX.writeFile(wb, 'Template_Data_Pelengkap_Siswa_eRapor.xlsx');
-
             showToast('Template Excel e-Rapor berhasil diunduh!', 'success');
         }
 
         function handleEraporFileUpload(event) {
             const file = event.target.files[0];
-            if (file) {
-                processEraporExcelFile(file);
-            }
+            if (file) processEraporExcelFile(file);
         }
 
         function processEraporExcelFile(file) {
@@ -1243,9 +1391,7 @@
                 try {
                     const data = new Uint8Array(e.target.result);
                     const workbook = XLSX.read(data, { type: 'array' });
-                    const firstSheetName = workbook.SheetNames[0];
-                    const worksheet = workbook.Sheets[firstSheetName];
-
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
                     const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
 
                     if (!rows || rows.length < 2) {
@@ -1255,8 +1401,7 @@
 
                     let headerRowIndex = 0;
                     for (let i = 0; i < Math.min(5, rows.length); i++) {
-                        const rowStr = rows[i].join(' ').toLowerCase();
-                        if (rowStr.includes('nama')) {
+                        if (rows[i].join(' ').toLowerCase().includes('nama')) {
                             headerRowIndex = i;
                             break;
                         }
@@ -1350,17 +1495,13 @@
                         <tr>
                             <th class="px-3.5 py-3 text-left font-bold text-slate-600 uppercase tracking-wider w-12">No</th>
             `;
-
             cols.forEach(col => {
                 html += `<th class="px-3.5 py-3 text-left font-bold text-slate-700 uppercase tracking-wider whitespace-nowrap">${escapeHtml(col.label)}</th>`;
             });
-
             html += `</tr></thead><tbody class="divide-y divide-slate-100 bg-white">`;
 
             eraporData.students.forEach((student, idx) => {
-                html += `<tr class="hover:bg-slate-50 transition-colors">
-                    <td class="px-3.5 py-2.5 font-mono text-slate-500">${idx + 1}</td>`;
-
+                html += `<tr class="hover:bg-slate-50 transition-colors"><td class="px-3.5 py-2.5 font-mono text-slate-500">${idx + 1}</td>`;
                 cols.forEach(col => {
                     const val = student[col.key] || '';
                     if (col.key === 'nm_siswa') {
@@ -1371,7 +1512,6 @@
                         html += `<td class="px-3.5 py-2.5 text-slate-700 max-w-xs truncate" title="${escapeHtml(val)}">${escapeHtml(val)}</td>`;
                     }
                 });
-
                 html += `</tr>`;
             });
 
@@ -1385,7 +1525,6 @@
             const matchMode = document.getElementById('erapor-opt-match-mode').value;
             const emptyMode = document.getElementById('erapor-opt-empty-mode').value;
             const delayMs = Math.max(400, parseInt(document.getElementById('erapor-opt-delay').value, 10) || 1200);
-
             const payloadJson = JSON.stringify(eraporData.students);
 
             const runnerCode = `(async function() {
@@ -1654,10 +1793,8 @@
                 showToast('Unggah file Excel terlebih dahulu untuk membuat script.', 'warning');
                 return;
             }
-
             scriptBox.select();
             scriptBox.setSelectionRange(0, 999999);
-
             try {
                 document.execCommand('copy');
                 showToast('Script berhasil disalin! Tempel (Ctrl+V) di Console e-Rapor SD.', 'success');
@@ -1695,13 +1832,660 @@
             showToast('Data e-Rapor telah direset.', 'info');
         }
 
+        /* =========================================================
+           LOGIKA 3: PINDAH / ISI ROMBEL KELAS DAPODIK
+        ========================================================== */
+        let rombelState = {};
+        let activeRombelKey = '';
+        let rombelSourceFile = '';
+
+        function loadRombelState() {
+            try {
+                const raw = localStorage.getItem(ROMBEL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    rombelState = parsed.data && typeof parsed.data === 'object' ? parsed.data : {};
+                    rombelSourceFile = parsed.fileName || '';
+                    const keys = Object.keys(rombelState);
+                    activeRombelKey = parsed.activeKey && rombelState[parsed.activeKey]
+                        ? parsed.activeKey
+                        : (keys[0] || '');
+                    return;
+                }
+            } catch (e) {}
+            rombelState = {};
+            activeRombelKey = '';
+            rombelSourceFile = '';
+        }
+
+        function saveRombelState() {
+            try {
+                localStorage.setItem(ROMBEL_STORAGE_KEY, JSON.stringify({
+                    data: rombelState,
+                    activeKey: activeRombelKey,
+                    fileName: rombelSourceFile
+                }));
+            } catch (e) {}
+        }
+
+        function downloadRombelTemplate() {
+            const wb = XLSX.utils.book_new();
+            const headers = [['NO', 'NAMA', 'KETERANGAN']];
+            const ws = XLSX.utils.aoa_to_sheet(headers);
+            ws['!cols'] = [{ wch: 8 }, { wch: 36 }, { wch: 18 }];
+            XLSX.utils.book_append_sheet(wb, ws, '1A');
+            XLSX.writeFile(wb, 'Template_Rombel_Kelas_Dapodik.xlsx');
+            showToast('Template_Rombel_Kelas_Dapodik.xlsx berhasil diunduh', 'success');
+        }
+
+        function handleRombelExcelImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+
+                    const nextState = {};
+                    for (const sheetName of wb.SheetNames) {
+                        const key = String(sheetName || '').trim().toUpperCase();
+                        if (!key) continue;
+                        nextState[key] = extractNamesFromSheet(wb.Sheets[sheetName]);
+                    }
+
+                    rombelState = nextState;
+                    rombelSourceFile = file.name;
+                    const keys = Object.keys(rombelState);
+                    activeRombelKey = keys[0] || '';
+
+                    saveRombelState();
+                    refreshRombelUI();
+                    showToast(`Diimpor ${keys.length} rombel dari "${file.name}"`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Gagal membaca file Excel rombel', 'warn');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            event.target.value = '';
+        }
+
+        function addCustomRombel() {
+            const namaRombel = prompt('Masukkan nama rombel tujuan (contoh: 1A atau KELAS 1A):');
+            if (!namaRombel) return;
+            const key = namaRombel.trim().toUpperCase();
+            if (!key) return;
+
+            if (!rombelState[key]) rombelState[key] = [];
+            activeRombelKey = key;
+            if (!rombelSourceFile) rombelSourceFile = 'Input Manual';
+            saveRombelState();
+            refreshRombelUI();
+            showToast(`Rombel "${key}" ditambahkan`, 'success');
+        }
+
+        function removeActiveRombel() {
+            if (!activeRombelKey || !rombelState[activeRombelKey]) return;
+            const removed = activeRombelKey;
+            delete rombelState[removed];
+            const keys = Object.keys(rombelState);
+            activeRombelKey = keys[0] || '';
+            saveRombelState();
+            refreshRombelUI();
+            showToast(`Rombel "${removed}" dihapus`, 'warn');
+        }
+
+        function clearAllRombelData() {
+            rombelState = {};
+            activeRombelKey = '';
+            rombelSourceFile = '';
+            localStorage.removeItem(ROMBEL_STORAGE_KEY);
+            refreshRombelUI();
+            showToast('Data rombel dikosongkan', 'warn');
+        }
+
+        function selectRombel(key) {
+            activeRombelKey = key || '';
+            saveRombelState();
+            refreshRombelUI();
+        }
+
+        function renderRombelSelector() {
+            const keys = Object.keys(rombelState);
+            const dropdown = document.getElementById('select-rombel-dropdown');
+            const chips = document.getElementById('rombel-chips-container');
+
+            document.getElementById('rombel-source-subtitle').textContent = rombelSourceFile
+                ? `Sumber: ${rombelSourceFile} • ${keys.length} rombel`
+                : 'Targetkan daftar siswa per sheet/rombel untuk jendela Edit Anggota Rombel di Dapodik';
+
+            if (keys.length === 0) {
+                dropdown.innerHTML = `<option value="">-- Belum ada rombel --</option>`;
+                chips.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada data rombel. Klik <strong>Tambah Rombel</strong> atau <strong>Impor Excel Rombel</strong>.</p>`;
+                return;
+            }
+
+            dropdown.innerHTML = keys.map(k => {
+                const count = (rombelState[k] || []).length;
+                const sel = k === activeRombelKey ? 'selected' : '';
+                return `<option value="${escapeHtml(k)}" ${sel}>${escapeHtml(k)} (${count})</option>`;
+            }).join('');
+
+            chips.innerHTML = keys.map(k => {
+                const count = (rombelState[k] || []).length;
+                const isActive = k === activeRombelKey;
+                const cls = isActive
+                    ? 'bg-violet-700 text-white border-violet-700 shadow-xs'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+                const badgeCls = isActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700';
+
+                return `
+                    <button type="button" onclick="selectRombel('${escapeHtml(k).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-2 transition-all cursor-pointer ${cls}">
+                        <span>${escapeHtml(k)}</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${badgeCls}">${count}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderRombelEditor() {
+            const list = activeRombelKey ? (rombelState[activeRombelKey] || []) : [];
+            document.getElementById('rombel-editor-title').textContent = activeRombelKey
+                ? `Siswa Rombel — ${activeRombelKey}`
+                : 'Siswa Rombel — (Kosong)';
+            document.getElementById('rombel-count-badge').textContent = `${list.length} Siswa`;
+            document.getElementById('rombel-target-label').textContent = activeRombelKey || '-';
+            document.getElementById('rombel-copy-btn-label').textContent = activeRombelKey
+                ? `Salin Script Rombel (${activeRombelKey})`
+                : 'Salin Script Rombel';
+            document.getElementById('rombel-names-editor').value = list.join('\n');
+        }
+
+        function appendRombelQuickNames() {
+            if (!activeRombelKey) {
+                showToast('Tambahkan atau impor rombel terlebih dahulu.', 'warn');
+                return;
+            }
+            const quickEl = document.getElementById('rombel-quick-textarea');
+            const newNames = parseLinesToNames(quickEl.value);
+            if (newNames.length === 0) {
+                showToast('Masukkan minimal satu nama siswa.', 'warn');
+                return;
+            }
+            rombelState[activeRombelKey] = [...(rombelState[activeRombelKey] || []), ...newNames];
+            quickEl.value = '';
+            saveRombelState();
+            refreshRombelUI();
+            showToast(`${newNames.length} siswa ditambahkan ke ${activeRombelKey}`, 'success');
+        }
+
+        function handleRombelDirectChange() {
+            if (!activeRombelKey) return;
+            rombelState[activeRombelKey] = parseLinesToNames(document.getElementById('rombel-names-editor').value);
+            saveRombelState();
+            renderRombelSelector();
+            document.getElementById('rombel-count-badge').textContent = `${rombelState[activeRombelKey].length} Siswa`;
+            updateGeneratedRombelScript();
+        }
+
+        function deduplicateRombelList() {
+            if (!activeRombelKey) return;
+            const current = rombelState[activeRombelKey] || [];
+            const seen = new Set();
+            const unique = [];
+            for (const name of current) {
+                const key = name.toUpperCase().replace(/\s+/g, ' ').trim();
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    unique.push(name);
+                }
+            }
+            const removed = current.length - unique.length;
+            rombelState[activeRombelKey] = unique;
+            saveRombelState();
+            refreshRombelUI();
+            showToast(removed > 0 ? `${removed} nama ganda dihapus` : 'Tidak ada nama ganda');
+        }
+
+        function updateGeneratedRombelScript() {
+            const mode = document.getElementById('rombel-opt-mode').value;
+            const matchMode = document.getElementById('rombel-opt-match').value;
+            const jedaMs = Math.max(0, parseInt(document.getElementById('rombel-opt-jeda').value, 10) || 150);
+            const fuzzyMatch = matchMode === 'fuzzy';
+
+            const serialized = JSON.stringify(rombelState);
+            const script = `(async function autoIsiRombelKelasDapodik() {
+    const ROMBEL_DATA = ${serialized};
+    const OPT = {
+        mode: ${JSON.stringify(mode)},
+        forcedKey: ${JSON.stringify(activeRombelKey)},
+        fuzzyMatch: ${fuzzyMatch},
+        jedaMs: ${jedaMs}
+    };
+
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const norm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9\\s]/g, ' ').replace(/\\s+/g, ' ').trim();
+
+    function levenshtein(a, b) {
+        if (a === b) return 0;
+        if (!a.length) return b.length;
+        if (!b.length) return a.length;
+        const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+        for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+        for (let i = 1; i <= a.length; i++) {
+            for (let j = 1; j <= b.length; j++) {
+                const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+            }
+        }
+        return dp[a.length][b.length];
+    }
+
+    const wins = [...document.querySelectorAll('.x-window')].filter(w => w.offsetParent && !w.id.startsWith('messagebox'));
+    const win = wins.find(w => w.querySelector('[id^="anggotarombelgrid"]') && w.querySelector('[id^="gridpesertadidiklist"]')) || wins[wins.length - 1];
+
+    if (!win) {
+        console.error('[Auto-Rombel] Buka dulu jendela "Edit Anggota Rombel" kelas tujuan di Dapodik!');
+        return;
+    }
+
+    const judulJendela = (win.querySelector('.x-window-header-text, .x-title-text')?.innerText || '').toUpperCase();
+    let rombelKey = OPT.forcedKey;
+
+    if (OPT.mode === 'auto') {
+        const keysByLen = Object.keys(ROMBEL_DATA).sort((a, b) => b.length - a.length);
+        const found = keysByLen.find(k => k && judulJendela.includes(k));
+        if (found) rombelKey = found;
+    }
+
+    const daftarTarget = ROMBEL_DATA[rombelKey] || [];
+    if (daftarTarget.length === 0) {
+        console.warn(\`[Auto-Rombel] Daftar siswa untuk rombel "\${rombelKey || '-'}" kosong.\`);
+        return;
+    }
+
+    const anggotaGridEl = win.querySelector('[id^="anggotarombelgrid"]');
+    const pdGridEl = win.querySelector('[id^="gridpesertadidiklist"]');
+    if (!anggotaGridEl || !pdGridEl) {
+        console.error('[Auto-Rombel] Grid anggota rombel atau daftar peserta didik tidak ditemukan.');
+        return;
+    }
+
+    const anggotaStore = Ext.getCmp(anggotaGridEl.id).getStore();
+    const pdStore = Ext.getCmp(pdGridEl.id).getStore();
+
+    const oldHud = document.getElementById('dapodik-rombel-hud');
+    if (oldHud) oldHud.remove();
+    const hud = document.createElement('div');
+    hud.id = 'dapodik-rombel-hud';
+    hud.style.cssText = 'position:fixed;bottom:18px;right:18px;width:360px;max-width:92vw;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:12px;box-shadow:0 16px 30px rgba(0,0,0,0.35);z-index:999999;font-family:system-ui,sans-serif;overflow:hidden;';
+    hud.innerHTML = \`
+        <div style="background:#6d28d9;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;">
+            <span>🏫 Rombel: \${rombelKey}</span>
+            <span id="rb-pct">0%</span>
+        </div>
+        <div style="padding:12px 14px;font-size:12px;">
+            <div style="width:100%;height:7px;background:#1e293b;border-radius:99px;overflow:hidden;margin-bottom:8px;">
+                <div id="rb-bar" style="width:0%;height:100%;background:#10b981;transition:width 0.2s;"></div>
+            </div>
+            <div id="rb-msg" style="color:#e2e8f0;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Memuat daftar peserta didik...</div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;">
+                <span>Masuk: <b id="rb-ok" style="color:#34d399;">0</b></span>
+                <span>Sudah ada: <b id="rb-dup" style="color:#38bdf8;">0</b></span>
+                <span>Tdk ketemu: <b id="rb-miss" style="color:#fbbf24;">0</b></span>
+            </div>
+        </div>
+    \`;
+    document.body.appendChild(hud);
+
+    pdStore.getProxy().setExtraParam('limit', 2500);
+    await new Promise(resolve => pdStore.load({ callback: resolve }));
+
+    const semuaPD = pdStore.getRange();
+    const rombelId = anggotaStore.getProxy()?.extraParams?.rombongan_belajar_id || anggotaStore.getAt(0)?.get('rombongan_belajar_id');
+    const sudahTerdaftarId = new Set(anggotaStore.getRange().map(r => String(r.get('peserta_didik_id'))));
+    const sudahTerdaftarNama = new Set(anggotaStore.getRange().map(r => norm(r.get('peserta_didik_id_str'))));
+
+    let added = 0, already = 0, missing = [];
+
+    for (let i = 0; i < daftarTarget.length; i++) {
+        const rawNama = daftarTarget[i];
+        const targetNorm = norm(rawNama);
+        const pct = Math.round(((i + 1) / daftarTarget.length) * 100);
+        document.getElementById('rb-bar').style.width = pct + '%';
+        document.getElementById('rb-pct').textContent = pct + '%';
+        document.getElementById('rb-msg').textContent = \`[\${i + 1}/\${daftarTarget.length}] \${rawNama}\`;
+
+        let matchRec = semuaPD.find(rec => norm(rec.get('nama')) === targetNorm);
+
+        if (!matchRec && OPT.fuzzyMatch && targetNorm.length > 3) {
+            const maxDiff = targetNorm.length <= 5 ? 1 : 2;
+            let bestRec = null, bestDist = maxDiff + 1;
+            for (const rec of semuaPD) {
+                const candNorm = norm(rec.get('nama'));
+                if (Math.abs(candNorm.length - targetNorm.length) > maxDiff) continue;
+                const d = levenshtein(targetNorm, candNorm);
+                if (d > 0 && d <= maxDiff && d < bestDist) {
+                    bestDist = d;
+                    bestRec = rec;
+                }
+            }
+            matchRec = bestRec;
+        }
+
+        if (!matchRec) {
+            missing.push(rawNama);
+            document.getElementById('rb-miss').textContent = missing.length;
+            continue;
+        }
+
+        const pdId = String(matchRec.get('peserta_didik_id'));
+        const pdNorm = norm(matchRec.get('nama'));
+
+        if (sudahTerdaftarId.has(pdId) || sudahTerdaftarNama.has(pdNorm)) {
+            already++;
+            document.getElementById('rb-dup').textContent = already;
+            continue;
+        }
+
+        anggotaStore.add({
+            rombongan_belajar_id: rombelId,
+            peserta_didik_id: matchRec.get('peserta_didik_id'),
+            peserta_didik_id_str: matchRec.get('nama'),
+            jenis_pendaftaran_id: 1
+        });
+        sudahTerdaftarId.add(pdId);
+        sudahTerdaftarNama.add(pdNorm);
+        added++;
+        document.getElementById('rb-ok').textContent = added;
+
+        if (OPT.jedaMs > 0) await sleep(OPT.jedaMs);
+    }
+
+    if (added > 0) {
+        document.getElementById('rb-msg').textContent = 'Menyimpan perubahan ke server Dapodik...';
+        await new Promise(resolve => anggotaStore.sync({ callback: resolve }));
+    }
+
+    document.getElementById('rb-msg').textContent = \`Selesai \${rombelKey}! (\${added} masuk, \${already} sudah ada, \${missing.length} tdk ketemu)\`;
+    console.log(\`=== HASIL ROMBEL \${rombelKey} ===\`, { ditambah: added, sudahAda: already, tidakDitemukan: missing });
+    if (missing.length > 0) console.warn('Nama tidak ditemukan di daftar peserta didik:', missing);
+})();`;
+
+            document.getElementById('rombel-script-output').value = script;
+        }
+
+        function copyRombelScript() {
+            navigator.clipboard.writeText(document.getElementById('rombel-script-output').value).then(() => {
+                showToast('Script rombel berhasil disalin ke clipboard!', 'success');
+            });
+        }
+
+        function refreshRombelUI() {
+            renderRombelSelector();
+            renderRombelEditor();
+            updateGeneratedRombelScript();
+        }
+
+        /* =========================================================
+           LOGIKA 4: AUTO-FILL PEMBELAJARAN ROMBEL DAPODIK
+        ========================================================== */
+        const mapelData = {
+            fileName: '',
+            items: []
+        };
+
+        const MAPEL_FIELD_ALIASES = {
+            mapel: ['mata pelajaran', 'mapel', 'nama mata pelajaran', 'nama mapel', 'nama mata pelajaran lokal', 'nama_mata_pelajaran', 'mata_pelajaran'],
+            kode: ['kode mapel', 'kode_mapel', 'kode', 'kd mapel'],
+            ptk: ['ptk', 'guru', 'nama ptk', 'nama guru', 'pengampu', 'guru mapel', 'guru kelas'],
+            sk: ['sk mengajar', 'sk_mengajar', 'no sk', 'nomor sk', 'sk'],
+            tgl_sk: ['tgl sk', 'tgl_sk', 'tanggal sk', 'tanggal_sk', 'tgl mengajar'],
+            jam: ['jam', 'jjm', 'jam mengajar', 'jam_mengajar_per_minggu', 'jumlah jam']
+        };
+
+        function downloadMapelTemplate() {
+            const headers = ['Mata Pelajaran', 'Kode Mapel', 'PTK', 'SK Mengajar', 'Tgl SK', 'Jam'];
+            const sampleRows = [
+                ['Bahasa Indonesia', '300110000', 'AYU ARISKHA WULAN SARI', '029/SDPD/OT.01.02/2026', '13/07/2026', '7'],
+                ['Matematika (Umum)', '401000000', 'AYU ARISKHA WULAN SARI', '029/SDPD/OT.01.02/2026', '13/07/2026', '6'],
+                ['Pendidikan Jasmani, Olahraga, dan Kesehatan', '500010000', 'RADHEA NUR UHADA AJMALI', '029/SDPD/OT.01.02/2026', '13/07/2026', '3']
+            ];
+
+            const ws = XLSX.utils.aoa_to_sheet([headers, ...sampleRows]);
+            ws['!cols'] = [{ wch: 38 }, { wch: 14 }, { wch: 28 }, { wch: 26 }, { wch: 14 }, { wch: 8 }];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Pembelajaran Rombel');
+            XLSX.writeFile(wb, 'Template_Pembelajaran_Rombel_Dapodik.xlsx');
+            showToast('Template_Pembelajaran_Rombel_Dapodik.xlsx berhasil diunduh', 'success');
+        }
+
+        function handleMapelExcelImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+                    if (!rows || rows.length < 2) {
+                        showToast('File Excel pembelajaran kosong.', 'error');
+                        return;
+                    }
+
+                    let headerIdx = 0;
+                    for (let i = 0; i < Math.min(5, rows.length); i++) {
+                        const joined = rows[i].join(' ').toLowerCase();
+                        if (joined.includes('mapel') || joined.includes('pelajaran') || joined.includes('ptk')) {
+                            headerIdx = i;
+                            break;
+                        }
+                    }
+
+                    const headers = rows[headerIdx].map(h => String(h || '').trim().toLowerCase().replace(/[^a-z0-9\s_]/g, '').trim());
+                    const colMap = {};
+
+                    headers.forEach((hText, idx) => {
+                        if (!hText) return;
+                        for (const [key, aliases] of Object.entries(MAPEL_FIELD_ALIASES)) {
+                            if (aliases.includes(hText)) {
+                                colMap[idx] = key;
+                                break;
+                            }
+                        }
+                    });
+
+                    const parsed = [];
+                    for (let r = headerIdx + 1; r < rows.length; r++) {
+                        const row = rows[r];
+                        if (!row || row.length === 0) continue;
+                        const obj = { mapel: '', kode: '', ptk: '', sk: '', tgl_sk: '', jam: '' };
+                        Object.entries(colMap).forEach(([cIdx, key]) => {
+                            const val = row[cIdx];
+                            obj[key] = (val === null || val === undefined) ? '' : String(val).trim();
+                        });
+                        if (obj.mapel || obj.kode) parsed.push(obj);
+                    }
+
+                    if (parsed.length === 0) {
+                        showToast('Tidak ada baris mata pelajaran valid ditemukan.', 'warning');
+                        return;
+                    }
+
+                    mapelData.fileName = file.name;
+                    mapelData.items = parsed;
+
+                    document.getElementById('mapel-source-subtitle').textContent = `File: ${file.name} • ${parsed.length} baris pembelajaran siap diproses`;
+                    document.getElementById('mapel-count-badge').textContent = `${parsed.length} Baris Mapel`;
+                    document.getElementById('mapel-btn-copy').disabled = false;
+
+                    renderMapelPreview();
+                    regenerateMapelScript();
+                    showToast(`Berhasil memuat ${parsed.length} baris pembelajaran`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Gagal membaca file Excel pembelajaran.', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            event.target.value = '';
+        }
+
+        function renderMapelPreview() {
+            const container = document.getElementById('mapel-preview-container');
+            if (mapelData.items.length === 0) {
+                container.innerHTML = `<div class="py-10 px-4 text-center text-xs text-slate-400">Belum ada file Excel pembelajaran diimpor.</div>`;
+                return;
+            }
+
+            let html = `
+                <table class="min-w-full divide-y divide-slate-200 text-xs">
+                    <thead class="bg-slate-100 sticky top-0">
+                        <tr>
+                            <th class="px-3 py-2 text-left font-bold text-slate-700">Mata Pelajaran</th>
+                            <th class="px-3 py-2 text-left font-bold text-slate-700">Kode</th>
+                            <th class="px-3 py-2 text-left font-bold text-slate-700">PTK</th>
+                            <th class="px-3 py-2 text-left font-bold text-slate-700">SK Mengajar</th>
+                            <th class="px-3 py-2 text-left font-bold text-slate-700">Tgl SK</th>
+                            <th class="px-3 py-2 text-left font-bold text-slate-700">Jam</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 bg-white">
+            `;
+
+            mapelData.items.forEach(item => {
+                html += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-3 py-2 font-semibold text-slate-900">${escapeHtml(item.mapel || '-')}</td>
+                        <td class="px-3 py-2 font-mono text-slate-600">${escapeHtml(item.kode || '-')}</td>
+                        <td class="px-3 py-2 text-slate-700">${escapeHtml(item.ptk || '-')}</td>
+                        <td class="px-3 py-2 text-slate-600">${escapeHtml(item.sk || '-')}</td>
+                        <td class="px-3 py-2 text-slate-600">${escapeHtml(item.tgl_sk || '-')}</td>
+                        <td class="px-3 py-2 font-mono font-bold text-teal-700">${escapeHtml(item.jam || '-')}</td>
+                    </tr>
+                `;
+            });
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        function regenerateMapelScript() {
+            if (mapelData.items.length === 0) return;
+
+            const skipEmpty = document.getElementById('mapel-opt-empty').value === 'skip';
+            const jedaMs = Math.max(20, parseInt(document.getElementById('mapel-opt-jeda').value, 10) || 120);
+            const payload = JSON.stringify(mapelData.items);
+
+            const script = `(async function autoFillPembelajaranDapodik() {
+    const MAPEL_ROWS = ${payload};
+    const OPT = { skipEmpty: ${skipEmpty}, jedaMs: ${jedaMs} };
+
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9\\s]/g, ' ').replace(/\\s+/g, ' ').trim();
+
+    const gridCmp = Ext.ComponentQuery.query('pembelajarangrid').find(g => g.rendered && g.isVisible())
+        || Ext.getCmp('pembelajarangrid-1504');
+
+    if (!gridCmp) {
+        console.error('[Auto-Mapel] Buka dulu jendela "Edit Pembelajaran Rombel" di Dapodik!');
+        return;
+    }
+
+    const store = gridCmp.getStore();
+    const fieldNames = store.model.getFields().map(f => f.name);
+
+    const pickField = (candidates) => candidates.find(c => fieldNames.includes(c));
+    const fMapel = pickField(['mata_pelajaran_id_str', 'nama_mata_pelajaran', 'mata_pelajaran', 'nm_mapel']);
+    const fMapelLokal = pickField(['nama_mata_pelajaran_lokal', 'nm_mapel_lokal', 'mapel_lokal']);
+    const fKode = pickField(['kode_mapel', 'id_mapel', 'mata_pelajaran_id']);
+    const fPtk = pickField(['ptk_id_str', 'nama_ptk', 'ptk']);
+    const fSk = pickField(['sk_mengajar', 'no_sk_mengajar']);
+    const fTglSk = pickField(['tanggal_sk_mengajar', 'tgl_sk_mengajar', 'tgl_sk']);
+    const fJam = pickField(['jam_mengajar_per_minggu', 'jam', 'jjm']);
+
+    const records = store.getRange();
+    let updated = 0, notFound = [];
+
+    for (const row of MAPEL_ROWS) {
+        const targetKode = String(row.kode || '').trim();
+        const targetNama = norm(row.mapel);
+
+        const rec = records.find(r => {
+            const rKode = fKode ? String(r.get(fKode) || '').trim() : '';
+            const rNama = fMapel ? norm(r.get(fMapel)) : '';
+            const rLokal = fMapelLokal ? norm(r.get(fMapelLokal)) : '';
+            if (targetKode && rKode && targetKode === rKode) return true;
+            if (targetNama && (rNama === targetNama || rLokal === targetNama || rNama.includes(targetNama) || targetNama.includes(rNama))) return true;
+            return false;
+        });
+
+        if (!rec) {
+            notFound.push(row.mapel || row.kode);
+            continue;
+        }
+
+        const setIfAllowed = (fieldKey, val) => {
+            if (!fieldKey) return;
+            const sVal = String(val ?? '').trim();
+            if (OPT.skipEmpty && sVal === '') return;
+            rec.set(fieldKey, sVal);
+        };
+
+        setIfAllowed(fPtk, row.ptk);
+        setIfAllowed(fSk, row.sk);
+        setIfAllowed(fTglSk, row.tgl_sk);
+        setIfAllowed(fJam, row.jam === '' ? '' : (isNaN(Number(row.jam)) ? row.jam : Number(row.jam)));
+
+        updated++;
+        if (OPT.jedaMs > 0) await sleep(OPT.jedaMs);
+    }
+
+    if (updated > 0) {
+        await new Promise(resolve => store.sync({ callback: resolve }));
+    }
+
+    console.log('[Auto-Mapel] Selesai:', { diperbarui: updated, tidakDitemukan: notFound, fieldTerdeteksi: { fMapel, fKode, fPtk, fSk, fTglSk, fJam } });
+})();`;
+
+            document.getElementById('mapel-script-output').value = script;
+        }
+
+        function copyMapelScript() {
+            const val = document.getElementById('mapel-script-output').value;
+            if (!val) return;
+            navigator.clipboard.writeText(val).then(() => {
+                showToast('Script pembelajaran berhasil disalin!', 'success');
+            });
+        }
+
+        function resetMapelApp() {
+            mapelData.fileName = '';
+            mapelData.items = [];
+            document.getElementById('mapel-source-subtitle').textContent = 'Isi/perbarui PTK, SK Mengajar, Tgl SK, dan Jam pada jendela Edit Pembelajaran Rombel';
+            document.getElementById('mapel-count-badge').textContent = '0 Baris Mapel';
+            document.getElementById('mapel-script-output').value = '';
+            document.getElementById('mapel-btn-copy').disabled = true;
+            renderMapelPreview();
+            showToast('Data pembelajaran dikosongkan', 'warn');
+        }
+
         // Inisialisasi
         loadEkskulState();
         refreshEkskulUI();
 
+        loadRombelState();
+        refreshRombelUI();
+
         try {
             const savedTab = localStorage.getItem(TAB_STORAGE_KEY);
-            if (savedTab === 'erapor') switchToolTab('erapor');
+            if (savedTab) switchToolTab(savedTab);
         } catch (e) {}
 
         initQrisModal();
